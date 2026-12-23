@@ -1,0 +1,4967 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>LEGENDS OF AETHERIA — เกมผจญภัย 3D พลเมืองดิจิทัล</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne Core Surfaces */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data Series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic & RPG HUD */
+      --positive: #52d19c;
+      --warning: #e8b954;
+      --focus: #dfaa5b;
+      --hp-color: #e07a5f;
+      --mana-color: #7cc4e8;
+      --stamina-color: #52d19c;
+      --exp-color: #dfaa5b;
+      --hud-backdrop: rgba(10, 16, 29, 0.84);
+      --modal-backdrop: rgba(7, 11, 20, 0.86);
+
+      /* Fonts (Thai first per non-Latin rule) */
+      --font-headline: 'Noto Sans Thai', 'EB Garamond', serif;
+      --font-body: 'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Noto Sans Thai', 'JetBrains Mono', monospace;
+
+      /* Type Scale (Tool / Dashboard) */
+      --display-size: clamp(1.45rem, 1.15rem + 1vw, 2rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.06);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.1), transparent 48%);
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+    button:hover:not(:disabled) {
+      background: var(--surface-container);
+      box-shadow: 0 0 0 1px var(--outline);
+    }
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      color: var(--on-primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: var(--hairline-strong);
+      color: var(--on-surface);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    header {
+      position: static !important;
+      background-color: var(--surface-container-low);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) var(--space-lg);
+    }
+
+    .top-bar {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .brand-title .italic-brass {
+      font-style: italic;
+      color: var(--primary);
+      font-weight: 500;
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 3px;
+      gap: 4px;
+    }
+    .mode-tab {
+      border: none;
+      background: transparent;
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      border-radius: var(--rounded);
+    }
+    .mode-tab.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+
+    /* Stage Selector Strip */
+    .stage-strip {
+      max-width: 1440px;
+      margin: var(--space-sm) auto 0;
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .stage-pill {
+      min-height: 36px;
+      padding: 4px var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--hairline);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      gap: 6px;
+    }
+    .stage-pill.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .stage-pill.cleared {
+      border-color: var(--positive);
+    }
+
+    /* Main Views */
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    /* 3D Adventure Viewport */
+    .adventure-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    .viewport-frame {
+      position: relative;
+      width: 100%;
+      height: clamp(540px, 74vh, 760px);
+      min-height: 540px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      box-shadow: var(--panel-highlight);
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Floating Damage/Status Overlay */
+    #floating-combat-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .float-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-shadow: 0 2px 6px var(--background);
+      white-space: nowrap;
+      animation: floatUp 850ms var(--ease-out) forwards;
+    }
+    .entity-bar-wrap {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      width: 84px;
+      pointer-events: none;
+      text-align: center;
+    }
+    .entity-name {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      text-shadow: 0 1px 4px var(--background);
+      margin-bottom: 2px;
+      white-space: nowrap;
+    }
+    .entity-hp-track {
+      width: 100%;
+      height: 6px;
+      background: var(--hud-backdrop);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .entity-hp-fill {
+      height: 100%;
+      background: var(--hp-color);
+      transition: width 120ms linear;
+    }
+    .entity-hp-fill.boss {
+      background: var(--primary);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -115%) scale(1.08); }
+    }
+
+    /* HUD Overlays */
+    .hud-overlay {
+      position: absolute;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-interactive {
+      pointer-events: auto;
+    }
+
+    .hud-top-left {
+      top: var(--space-md);
+      left: var(--space-md);
+      width: min(310px, calc(100% - 190px));
+      background: var(--hud-backdrop);
+      backdrop-filter: blur(8px);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-char-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .hud-level-badge {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px 8px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr) 52px;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--label-size);
+    }
+    .stat-label {
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .stat-track {
+      height: 8px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .stat-fill {
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-fill.hp { background: var(--hp-color); }
+    .stat-fill.mana { background: var(--mana-color); }
+    .stat-fill.stamina { background: var(--stamina-color); }
+    .stat-fill.exp { background: var(--exp-color); }
+    .stat-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .hud-quest-box {
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: var(--hairline);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .quest-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .quest-done {
+      color: var(--positive);
+    }
+
+    /* Top-Right Minimap & Biome Info */
+    .hud-top-right {
+      top: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-xs);
+    }
+    .minimap-card {
+      background: var(--hud-backdrop);
+      backdrop-filter: blur(8px);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    #minimap-canvas {
+      width: 144px;
+      height: 144px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+    }
+    .minimap-legend {
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Context Action Banner (Chest / Switch / Gate) */
+    .hud-context-prompt {
+      bottom: 112px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--hud-backdrop);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs) var(--space-md);
+      display: none;
+      align-items: center;
+      gap: var(--space-sm);
+      box-shadow: var(--panel-highlight);
+    }
+    .hud-context-prompt.visible {
+      display: flex;
+    }
+
+    /* Stage Banner Notification */
+    .hud-toast {
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--hud-backdrop);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-full);
+      padding: 6px var(--space-lg);
+      font-size: var(--label-size);
+      color: var(--on-primary-container);
+      opacity: 0;
+      transition: opacity var(--dur-short) var(--ease-out);
+      text-align: center;
+      max-width: 90%;
+    }
+    .hud-toast.visible {
+      opacity: 1;
+    }
+
+    /* Bottom Quick Slots (Weapons + 5 Elements) */
+    .hud-bottom-bar {
+      bottom: var(--space-md);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(960px, calc(100% - 2rem));
+      background: var(--hud-backdrop);
+      backdrop-filter: blur(8px);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: 8px var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slot-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .slot-divider {
+      width: 1px;
+      height: 36px;
+      background: var(--outline-variant);
+      margin: 0 4px;
+    }
+    .quick-slot {
+      position: relative;
+      min-height: 46px;
+      min-width: 62px;
+      padding: 4px 8px;
+      flex-direction: column;
+      gap: 1px;
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-size: 0.72rem;
+    }
+    .quick-slot.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .quick-slot.spell-btn {
+      border-color: color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .quick-slot.on-cooldown {
+      opacity: 0.55;
+    }
+    .slot-key {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 0.65rem;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+    }
+    .slot-cd {
+      font-size: 0.65rem;
+      color: var(--tertiary);
+    }
+
+    /* Mobile Touch D-Pad (Bottom-Left inside viewport on touch/narrow or toggleable) */
+    .touch-pad {
+      bottom: 110px;
+      left: var(--space-md);
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(2, 44px);
+      gap: 4px;
+    }
+    .touch-pad button {
+      min-height: 44px;
+      padding: 0;
+      background: var(--hud-backdrop);
+      border: var(--hairline);
+      font-size: 1.05rem;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .stage-pill.locked { opacity: 0.45; }
+
+    /* เต็มจอเฉพาะตัวเกม */
+    .viewport-frame:fullscreen,
+    .viewport-frame.pseudo-fullscreen {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border: 0;
+      border-radius: 0;
+    }
+    .viewport-frame.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      height: 100dvh;
+      z-index: 1000;
+    }
+
+    /* Under-Viewport Action Bar & Live Lore */
+    .adventure-footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: var(--space-md);
+    }
+
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-title {
+      margin: 0 0 var(--space-xs);
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .badge.brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge.positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .badge.error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 35%, transparent);
+    }
+
+    /* Admin & Teacher Portal Layout */
+    .admin-grid {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .kpi-num {
+      font-family: var(--font-headline);
+      font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2.2rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+
+    .admin-split {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: var(--space-md);
+    }
+    .form-field label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .form-field select {
+      padding-right: var(--space-xl);
+    }
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: var(--space-md);
+    }
+    .chip-btn {
+      min-height: 34px;
+      padding: 4px 10px;
+      font-size: var(--label-size);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      color: var(--tertiary);
+    }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: var(--space-lg);
+    }
+    .chart-box {
+      position: relative;
+      min-height: 310px;
+      height: 310px;
+      width: 100%;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+
+    /* Procedural Preview & Editable Questions */
+    .proc-question-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--label-size);
+    }
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      border-bottom: var(--hairline);
+    }
+    th {
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      background: var(--surface-container-low);
+    }
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Codex Grid */
+    .codex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .codex-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .codex-card h4 {
+      margin: 0 0 var(--space-xs);
+      color: var(--primary);
+      font-size: var(--subhead-size);
+    }
+    .codex-card ul {
+      margin: var(--space-xs) 0 0;
+      padding-left: 1.2rem;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Quiz & Codex Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(6px);
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: min(680px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface-container);
+      border: 1px solid var(--primary);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+    .quiz-opt-btn {
+      justify-content: flex-start;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline-strong);
+      min-height: 48px;
+    }
+    .quiz-opt-btn.correct {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .quiz-opt-btn.wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+    .quiz-feedback {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline);
+      margin-top: var(--space-sm);
+      display: none;
+    }
+    .quiz-feedback.visible {
+      display: block;
+    }
+
+    .sources-footer {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-xl);
+      border-top: var(--hairline);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+    }
+
+    @media (max-width: 960px) {
+      .adventure-footer-grid,
+      .admin-split,
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+      .form-row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: var(--space-sm); }
+      .adventure-shell { padding: var(--space-sm); }
+      .admin-grid { padding: var(--space-sm); }
+      .viewport-frame { height: 520px; min-height: 500px; }
+      .hud-top-left { width: calc(100% - 1rem); left: 0.5rem; top: 0.5rem; }
+      .hud-top-right { top: auto; bottom: 170px; right: 0.5rem; }
+      #minimap-canvas { width: 96px; height: 96px; }
+      .quick-slot { min-width: 50px; padding: 4px; }
+      .slot-divider { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    .viewport-frame .hud-top-left { transform: scale(0.65); transform-origin: top left; }
+    .viewport-frame .hud-top-right { transform: scale(0.65); transform-origin: top right; }
+    #register-dialog { width: min(720px, 94vw); max-height: 94vh; overflow: auto; background: var(--surface-container); color: var(--on-surface); border: var(--hairline-strong); border-radius: var(--rounded-lg); padding: var(--space-lg); }
+    #register-dialog::backdrop { background: var(--background); }
+    .reg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-lg); margin: var(--space-md) 0; }
+    #register-dialog input[type=text], #register-dialog input[type=number] { display: block; width: 100%; min-height: 40px; margin: 4px 0 10px; padding: 0 10px; background: var(--background); border: var(--hairline-strong); border-radius: var(--rounded); }
+    #register-dialog fieldset { border: var(--hairline); border-radius: var(--rounded); margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+    #register-dialog fieldset label { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; cursor: pointer; }
+    #register-dialog fieldset i { width: 16px; height: 16px; border-radius: 50%; border: var(--hairline-strong); }
+    #reg-preview { display: block; height: 170px; margin: 0 auto; }
+    #register-dialog.login { width: min(400px, 94vw); }
+    #register-dialog.login .reg-only { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <div class="brand-block">
+      <h1 class="brand-title">LEGENDS OF <span class="italic-brass">AETHERIA</span></h1>
+      <p class="deck-brass">เกมผจญภัย 3D แฟนตาซีเพื่อการเรียนรู้ทักษะพลเมืองดิจิทัล (3S • 8 DQ • Footprint • PDPA • Media Literacy)</p>
+    </div>
+
+    <div class="top-actions">
+      <div class="mode-switch" role="tablist" aria-label="สลับโหมดการใช้งาน">
+        <button id="tab-adventure" class="mode-tab active" role="tab" aria-selected="true" onclick="switchMode('adventure')">
+          <i data-lucide="compass" aria-hidden="true"></i>
+          โหมดผจญภัย 3D
+        </button>
+        <button id="tab-admin" class="mode-tab" role="tab" aria-selected="false" onclick="switchMode('admin')">
+          <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+          โหมดแอดมิน / คุณครู
+        </button>
+      </div>
+
+      <button id="btn-codex" class="btn-ghost btn-sm" onclick="openCodexModal()">
+        <i data-lucide="book-open" aria-hidden="true"></i>
+        คลังความรู้พลเมืองดิจิทัล
+      </button>
+      <button class="btn-sm" onclick="openRegister()" style="background:var(--error); color:var(--on-error); border-color:var(--error); font-weight:600;">ออกจากระบบ</button>
+      <button id="btn-sound" class="btn-ghost btn-sm" onclick="toggleSound()">
+        <i data-lucide="volume-2" aria-hidden="true"></i>
+        <span id="sound-label">เสียง: เปิด</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="stage-strip" id="stage-strip" aria-label="เลือกด่านผจญภัย 5 อาณาจักร"></nav>
+</header>
+
+<dialog id="pin-dialog" aria-labelledby="pin-title" style="background:var(--surface-container); color:var(--on-surface); border:var(--hairline-strong); border-radius:var(--rounded-lg); padding:var(--space-lg); width:min(320px, 90vw);">
+  <h2 class="panel-title" id="pin-title">โหมดครู</h2>
+  <label for="pin-input">ใส่รหัสเพื่อเข้าใช้งาน</label>
+  <input id="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" onkeydown="if (event.key === 'Enter') submitTeacherPin()" style="display:block; width:100%; margin:8px 0; min-height:44px; padding:0 12px; background:var(--background); border:var(--hairline-strong); border-radius:var(--rounded);">
+  <p id="pin-error" role="alert" style="color:var(--error); min-height:1.5em; margin:0 0 8px;"></p>
+  <div style="display:flex; gap:8px; justify-content:flex-end;">
+    <button class="btn-ghost" onclick="document.getElementById('pin-dialog').close()">ยกเลิก</button>
+    <button class="btn-primary" onclick="submitTeacherPin()">เข้าโหมดครู</button>
+  </div>
+</dialog>
+
+<dialog id="register-dialog" aria-labelledby="reg-title" oncancel="event.preventDefault()">
+  <form onsubmit="submitRegister(event)">
+    <h2 class="panel-title" id="reg-title">ลงทะเบียนนักผจญภัย</h2>
+    <div class="reg-grid">
+      <div>
+        <label for="reg-name">ชื่อ-นามสกุล</label>
+        <input type="text" id="reg-name" required maxlength="60" autocomplete="off" pattern=".*\S.*">
+        <div style="display:flex; gap:8px;">
+          <div class="reg-only" style="flex:1;"><label for="reg-room">ชั้น/ห้อง</label><input type="text" id="reg-room" required maxlength="10" placeholder="ป.6/1"></div>
+          <div style="flex:1;"><label for="reg-no">เลขที่</label><input type="number" id="reg-no" required min="1" max="99"></div>
+        </div>
+        <svg class="reg-only" id="reg-preview" viewBox="0 0 120 170" role="img" aria-label="ตัวอย่างตัวละคร"></svg>
+      </div>
+      <div class="reg-only">
+    <fieldset><legend>สีชุดเกราะ</legend>
+      <label><input type="radio" name="armor" value="#2a4d7c" checked><i style="background:#2a4d7c"></i>น้ำเงิน</label>
+      <label><input type="radio" name="armor" value="#2f7d4f"><i style="background:#2f7d4f"></i>เขียว</label>
+      <label><input type="radio" name="armor" value="#7c3aa8"><i style="background:#7c3aa8"></i>ม่วง</label>
+      <label><input type="radio" name="armor" value="#b4532a"><i style="background:#b4532a"></i>ส้ม</label>
+      <label><input type="radio" name="armor" value="#c0487a"><i style="background:#c0487a"></i>ชมพู</label>
+    </fieldset>
+    <fieldset><legend>สีผ้าคลุม</legend>
+      <label><input type="radio" name="cape" value="#c24949" checked><i style="background:#c24949"></i>แดง</label>
+      <label><input type="radio" name="cape" value="#e8b954"><i style="background:#e8b954"></i>ทอง</label>
+      <label><input type="radio" name="cape" value="#3f8fd0"><i style="background:#3f8fd0"></i>ฟ้า</label>
+      <label><input type="radio" name="cape" value="#52d19c"><i style="background:#52d19c"></i>มิ้นต์</label>
+      <label><input type="radio" name="cape" value="#f2ece1"><i style="background:#f2ece1"></i>ขาว</label>
+    </fieldset>
+    <fieldset><legend>สีผิว</legend>
+      <label><input type="radio" name="skin" value="#f4cfb0" checked><i style="background:#f4cfb0"></i>อ่อน</label>
+      <label><input type="radio" name="skin" value="#d9a57c"><i style="background:#d9a57c"></i>กลาง</label>
+      <label><input type="radio" name="skin" value="#a9714b"><i style="background:#a9714b"></i>เข้ม</label>
+    </fieldset>
+    <fieldset><legend>เครื่องสวมหัว</legend>
+      <label><input type="radio" name="hat" value="helm" checked>หมวกอัศวิน</label>
+      <label><input type="radio" name="hat" value="wizard">หมวกพ่อมด</label>
+      <label><input type="radio" name="hat" value="crown">มงกุฎ</label>
+      <label><input type="radio" name="hat" value="hair">ผมสั้น</label>
+    </fieldset>
+      </div>
+    </div>
+    <p id="reg-error" role="alert" style="color:var(--error); margin:0 0 8px;"></p>
+    <button class="btn-primary" type="submit" id="reg-submit" style="width:100%;">เข้าสู่ระบบ</button>
+    <button class="btn-ghost" type="button" id="reg-toggle" style="width:100%; margin-top:8px;" onclick="setAuthMode(authMode === 'login' ? 'register' : 'login')">เข้าครั้งแรก? ลงทะเบียน</button>
+  </form>
+</dialog>
+
+<main>
+  <!-- ==================== MODE 1: PLAYER ADVENTURE MODE ==================== -->
+  <section id="view-adventure" class="view-section active" aria-label="โหมดผจญภัย 3 มิติ">
+    <div class="adventure-shell">
+      <div class="viewport-frame" id="viewport-frame">
+        <canvas id="game-canvas" tabindex="0" aria-label="ฉากผจญภัย 3 มิติ Legends of Aetheria"></canvas>
+        <div id="floating-combat-layer"></div>
+
+        <!-- HUD Top-Left: Stats & Quests -->
+        <div class="hud-overlay hud-top-left hud-interactive">
+          <div class="hud-char-header">
+            <div>
+              <strong id="hud-stage-name">1. Emerald Village</strong>
+              <div style="font-size: 0.72rem; color: var(--on-surface-variant);" id="hud-stage-theme">3S Framework &amp; อัตลักษณ์ดิจิทัล</div>
+            </div>
+            <span class="hud-level-badge" id="hud-level">LV 1</span>
+          </div>
+
+          <div class="stat-row">
+            <span class="stat-label">HP</span>
+            <div class="stat-track"><div id="bar-hp" class="stat-fill hp" style="width:100%"></div></div>
+            <span class="stat-val" id="val-hp">120/120</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">MANA</span>
+            <div class="stat-track"><div id="bar-mana" class="stat-fill mana" style="width:100%"></div></div>
+            <span class="stat-val" id="val-mana">100/100</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">STAMINA</span>
+            <div class="stat-track"><div id="bar-stamina" class="stat-fill stamina" style="width:100%"></div></div>
+            <span class="stat-val" id="val-stamina">100/100</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">EXP</span>
+            <div class="stat-track"><div id="bar-exp" class="stat-fill exp" style="width:0%"></div></div>
+            <span class="stat-val" id="val-exp">0/100</span>
+          </div>
+
+          <div class="hud-quest-box" id="hud-quest-box">
+            <div class="quest-line">
+              <span>หีบควิซพลเมืองดิจิทัล</span>
+              <strong id="q-chests">0 / 3</strong>
+            </div>
+            <div class="quest-line" id="q-switches-row" style="display:none;">
+              <span>สวิตช์วิหารโบราณ</span>
+              <strong id="q-switches">0 / 3</strong>
+            </div>
+            <div class="quest-line">
+              <span>บอสประจำด่าน</span>
+              <strong id="q-boss">ยังไม่ปราบ</strong>
+            </div>
+            <div class="quest-line">
+              <span>ประตูมิติ (Prismatic Gate)</span>
+              <strong id="q-gate">ล็อกอยู่</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- HUD Top-Right: Minimap & Compass -->
+        <div class="hud-overlay hud-top-right hud-interactive">
+          <div class="minimap-card">
+            <canvas id="minimap-canvas" width="144" height="144" aria-label="แผนที่ย่อ"></canvas>
+            <div class="minimap-legend">
+              <span style="color:var(--primary)">● หีบ</span>
+              <span style="color:var(--hp-color)">● ศัตรู</span>
+              <span style="color:var(--tertiary)">● ประตู/สวิตช์</span>
+              <span style="color:#ffffff">■ อุปกรณ์</span>
+              <span style="color:#c084fc">■ มานา</span>
+            </div>
+            <button class="btn-ghost btn-sm" style="width:100%; min-height:30px;" onclick="guideToNearestObjective()">
+              <i data-lucide="navigation" aria-hidden="true"></i>
+              นำทางสู่เป้าหมายถัดไป
+            </button>
+          </div>
+        </div>
+
+        <!-- Fullscreen -->
+        <div class="hud-overlay hud-interactive" style="top: var(--space-md); right: 190px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; margin-right:8px; padding:4px 10px; background:var(--hud-backdrop); border:var(--hairline); border-radius:var(--rounded); font-size:var(--label-size); vertical-align:middle;">
+            🔊 <input type="range" id="volume-slider" min="0" max="100" value="70" aria-label="ระดับเสียง" style="width:90px;" oninput="setVolume(this.value)" onchange="this.blur()">
+          </label>
+          <button class="btn-primary btn-sm" id="btn-fullscreen" onclick="toggleGameFullscreen()">⛶ เต็มจอ</button>
+        </div>
+
+        <!-- Toast Banner -->
+        <div id="hud-toast" class="hud-overlay hud-toast" role="status" aria-live="polite"></div>
+
+        <!-- Context Interact Banner -->
+        <div id="hud-context-prompt" class="hud-overlay hud-context-prompt hud-interactive">
+          <span id="context-prompt-text">พบหีบสมบัติแห่งปัญญา</span>
+          <button class="btn-primary btn-sm" onclick="triggerInteract()">[F] โต้ตอบ</button>
+        </div>
+
+        <!-- Touch / Quick D-Pad -->
+        <div class="hud-overlay touch-pad hud-interactive" aria-label="ปุ่มควบคุมทิศทางบนหน้าจอ">
+          <div></div>
+          <button onpointerdown="setVirtualKey('w', true)" onpointerup="setVirtualKey('w', false)" onpointerleave="setVirtualKey('w', false)" aria-label="เดินหน้า"><b>W</b></button>
+          <div></div>
+          <button onpointerdown="setVirtualKey('a', true)" onpointerup="setVirtualKey('a', false)" onpointerleave="setVirtualKey('a', false)" aria-label="ซ้าย"><b>A</b></button>
+          <button onpointerdown="setVirtualKey('s', true)" onpointerup="setVirtualKey('s', false)" onpointerleave="setVirtualKey('s', false)" aria-label="ถอยหลัง"><b>S</b></button>
+          <button onpointerdown="setVirtualKey('d', true)" onpointerup="setVirtualKey('d', false)" onpointerleave="setVirtualKey('d', false)" aria-label="ขวา"><b>D</b></button>
+        </div>
+
+        <!-- Bottom Quick Slots: 4 Weapons + 5 Elemental Spells -->
+        <div class="hud-overlay hud-bottom-bar hud-interactive">
+          <div class="slot-group" aria-label="อาวุธ 4 ชนิด">
+            <button class="quick-slot" id="wslot-0" onclick="selectWeapon(0)" title="ดาบอัศวิน: โจมตีประชิดรุนแรง">
+              <span class="slot-key">1</span>
+              <span>⚔️</span>
+              <span>ดาบ</span>
+              <span class="slot-cd" id="wuse-0">0/5</span>
+            </button>
+            <button class="quick-slot" id="wslot-1" onclick="selectWeapon(1)" title="ธนูแสง: ยิงระยะไกลแม่นยำ">
+              <span class="slot-key">2</span>
+              <span>🏹</span>
+              <span>ธนู</span>
+              <span class="slot-cd" id="wuse-1">0/5</span>
+            </button>
+            <button class="quick-slot" id="wslot-2" onclick="selectWeapon(2)" title="คทาเวท: ยิงลูกแก้วเวทระยะไกล">
+              <span class="slot-key">3</span>
+              <span>🪄</span>
+              <span>คทา</span>
+              <span class="slot-cd" id="wuse-2">0/5</span>
+            </button>
+            <button class="quick-slot" id="wslot-3" onclick="selectWeapon(3)" title="โล่ผู้พิทักษ์: ตั้งโล่ลดดาเมจ 75% + กระแทก">
+              <span class="slot-key">4</span>
+              <span>🛡️</span>
+              <span>โล่</span>
+              <span class="slot-cd" id="wuse-3">0/5</span>
+            </button>
+          </div>
+
+          <div class="slot-divider"></div>
+
+          <div class="slot-group" aria-label="เวทมนตร์ 5 ธาตุ">
+            <button class="quick-slot spell-btn" id="sslot-0" onclick="castSpell(0)" title="ธาตุไฟ (20 Mana): ระเบิดเพลิงวงกว้าง">
+              <span class="slot-key">5</span>
+              <span>🔥 ไฟ</span>
+              <span class="slot-cd" id="scd-0">20 MP</span>
+            </button>
+            <button class="quick-slot spell-btn" id="sslot-1" onclick="castSpell(1)" title="ธาตุน้ำแข็ง (22 Mana): แช่แข็งศัตรูรอบตัว">
+              <span class="slot-key">6</span>
+              <span>❄️ น้ำแข็ง</span>
+              <span class="slot-cd" id="scd-1">22 MP</span>
+            </button>
+            <button class="quick-slot spell-btn" id="sslot-2" onclick="castSpell(2)" title="ธาตุสายฟ้า (25 Mana): อัสนีบาตชิ่งต่อเนื่อง">
+              <span class="slot-key">7</span>
+              <span>⚡ สายฟ้า</span>
+              <span class="slot-cd" id="scd-2">25 MP</span>
+            </button>
+            <button class="quick-slot spell-btn" id="sslot-3" onclick="castSpell(3)" title="ธาตุลม (16 Mana): พายุผลักศัตรู + วิ่งไว">
+              <span class="slot-key">8</span>
+              <span>🌪️ ลม</span>
+              <span class="slot-cd" id="scd-3">16 MP</span>
+            </button>
+            <button class="quick-slot spell-btn" id="sslot-4" onclick="castSpell(4)" title="ธาตุแสง (24 Mana): ฟื้นฟู HP + ชำระล้างความมืด">
+              <span class="slot-key">9</span>
+              <span>✨ แสง</span>
+              <span class="slot-cd" id="scd-4">24 MP</span>
+            </button>
+          </div>
+
+          <div class="slot-group">
+            <button class="btn-primary btn-sm" onclick="performPrimaryAttack()" title="โจมตีด้วยอาวุธที่ถือ (Space / คลิก)">
+              โจมตี [Space]
+            </button>
+            <button class="btn-ghost btn-sm" onclick="performDash()" title="พุ่งหลบ (Shift)">
+              พุ่ง [Shift]
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Below-Canvas Lore, Controls & Combat Log -->
+      <div class="adventure-footer-grid">
+        <div class="panel">
+          <p class="coord-label" id="lore-coord">REALM 01 // DIGITAL CITIZENSHIP BRIEFING</p>
+          <h2 class="panel-title" id="lore-title">หมู่บ้านมรกต (Emerald Village)</h2>
+          <p id="lore-desc" style="color: var(--on-surface-variant); margin: 0 0 var(--space-sm);"></p>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); align-items:center;" id="lore-badges"></div>
+        </div>
+
+        <div class="panel">
+          <p class="coord-label">CONTROLS &amp; BATTLE LOG</p>
+          <div style="font-size: var(--label-size); color: var(--on-surface-variant); margin-bottom: var(--space-sm);">
+            เดิน: <strong>WASD / ลูกศร</strong> · หมุนกล้อง: <strong>ลากเมาส์ หรือ Q / E</strong> · โจมตี: <strong>Space</strong> · พุ่งหลบ: <strong>Shift</strong> · โต้ตอบหีบ/สวิตช์/ประตู: <strong>F</strong> · อาวุธ/เวท: <strong>1–9</strong>
+          </div>
+          <div id="battle-log" style="background:var(--background); border:var(--hairline); border-radius:var(--rounded); padding:var(--space-sm); height:96px; overflow-y:auto; font-family:var(--font-label); font-size:0.75rem; color:var(--on-surface-variant);"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODE 2: ADMIN & TEACHER PORTAL MODE ==================== -->
+  <section id="view-admin" class="view-section" aria-label="โหมดแอดมินและคุณครู">
+    <div class="admin-grid">
+
+      <!-- Headline KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <p class="coord-label">QUIZ ACCURACY</p>
+          <div class="kpi-num" id="kpi-accuracy">0%</div>
+          <span class="badge positive" id="kpi-accuracy-sub">ตอบควิซแล้ว 0 ข้อ</span>
+        </div>
+        <div class="kpi-tile">
+          <p class="coord-label">STRONGEST DQ SKILL</p>
+          <div class="kpi-num" id="kpi-top-dq" style="font-size:1.35rem;">กำลังเก็บข้อมูล</div>
+          <span class="badge">อ้างอิงกรอบ 8 ทักษะ DQ</span>
+        </div>
+        <div class="kpi-tile">
+          <p class="coord-label">REALMS CONQUERED</p>
+          <div class="kpi-num" id="kpi-stages">0 / 5</div>
+          <span class="badge brass" id="kpi-keys">กุญแจปัญญา 0 ดอก</span>
+        </div>
+        <div class="kpi-tile">
+          <p class="coord-label">HERO LEVEL &amp; EXP</p>
+          <div class="kpi-num" id="kpi-level">LV 1</div>
+          <span class="badge" id="kpi-monsters">ปราบมอนสเตอร์ 0 ตัว</span>
+        </div>
+      </div>
+
+      <!-- Procedural Generator + Live Analytics Charts -->
+      <div class="admin-split">
+        <!-- Procedural Stage & Quiz Generator -->
+        <div class="panel">
+          <p class="coord-label">PROCEDURAL WORLD &amp; QUIZ SYNTHESIZER</p>
+          <h2 class="panel-title">สร้างด่าน 3D และชุดคำถามแบบไดนามิกจาก Prompt</h2>
+          <p style="color:var(--on-surface-variant); margin:0 0 var(--space-md); font-size:0.9rem;">
+            พิมพ์โจทย์การเรียนรู้ที่ต้องการ ระบบจะวิเคราะห์คำสำคัญ (เช่น PDPA, Footprint, Cyberbullying, Phishing, 3S, Media Literacy) เพื่อสร้างแผนที่ 3 มิติ โทนสี บอส และชุดคำถามพลเมืองดิจิทัลใหม่อัตโนมัติ
+          </p>
+
+          <div class="chip-row" aria-label="ตัวอย่าง Prompt ด่วน">
+            <button class="chip-btn" onclick="applyPromptPreset('สร้างด่านป่าเรืองแสงฝึกจัดการ Digital Footprint และตั้งค่า Privacy ป้องกันการถูกติดตาม')">🌲 ป่า Digital Footprint</button>
+            <button class="chip-btn" onclick="applyPromptPreset('สร้างด่านหิมะรับมือ Cyberbullying และ Online Grooming พร้อมทักษะ Empathy')">❄️ ยอดเขาต้าน Cyberbullying</button>
+            <button class="chip-btn" onclick="applyPromptPreset('สร้างวิหารทะเลทรายเจาะลึกหลัก PDPA 8 ข้อ และรู้ทันกลลวง Phishing')">🏜️ วิหาร PDPA &amp; Phishing</button>
+            <button class="chip-btn" onclick="applyPromptPreset('สร้างปราสาทเงามืดทดสอบการรู้เท่าทันข่าวปลอม Media Literacy และกฎหมายดิจิทัล')">🏰 ปราสาทรู้ทันข่าวปลอม</button>
+          </div>
+
+          <div class="form-field">
+            <label for="proc-prompt">Prompt สำหรับสร้างด่านและชุดคำถาม</label>
+            <textarea id="proc-prompt" rows="3">สร้างด่านวิหารทะเลทรายฝึกทักษะ PDPA การขอความยินยอม และป้องกันการโจรกรรมข้อมูล Phishing สำหรับนักเรียนมัธยม</textarea>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-field" style="margin-bottom:0;">
+              <label for="proc-biome">สภาพแวดล้อม 3D</label>
+              <select id="proc-biome">
+                <option value="auto">เลือกอัตโนมัติจาก Prompt</option>
+                <option value="0">Emerald Village (ป่าสดใส)</option>
+                <option value="1">Enchanted Forest (ป่าเรืองแสง)</option>
+                <option value="2">Frostpeak Mountain (ยอดเขาหิมะ)</option>
+                <option value="3">Sunken Kingdom (ทะเลทรายวิหาร)</option>
+                <option value="4">Shadow Kingdom (ปราสาทเงามืด)</option>
+              </select>
+            </div>
+            <div class="form-field" style="margin-bottom:0;">
+              <label for="proc-diff">ระดับความท้าทาย</label>
+              <select id="proc-diff">
+                <option value="normal">มาตรฐาน (Standard)</option>
+                <option value="easy">เริ่มต้น (Guided)</option>
+                <option value="hard">ท้าทาย (Mastery)</option>
+              </select>
+            </div>
+            <div class="form-field" style="margin-bottom:0;">
+              <label for="proc-count">จำนวนข้อควิซ</label>
+              <select id="proc-count">
+                <option value="3">3 ข้อ</option>
+                <option value="4" selected>4 ข้อ</option>
+                <option value="5">5 ข้อ</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-top:var(--space-md);">
+            <button class="btn-primary" onclick="generateProceduralStage()">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              สร้างด่านและชุดคำถาม Procedural
+            </button>
+            <button id="btn-launch-custom" class="btn-ghost" onclick="launchCustomStage()" disabled>
+              <i data-lucide="play" aria-hidden="true"></i>
+              เข้าเล่นด่านที่สร้างในโหมด 3D
+            </button>
+          </div>
+
+          <div id="proc-preview" style="margin-top:var(--space-md); display:none;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:var(--space-sm);">
+              <strong id="proc-stage-title" style="color:var(--primary);"></strong>
+              <span class="badge positive" id="proc-stage-meta"></span>
+            </div>
+            <div id="proc-questions-list"></div>
+          </div>
+        </div>
+
+        <!-- Learning Analytics Charts -->
+        <div class="panel">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <div>
+              <p class="coord-label">LEARNING TELEMETRY &amp; DQ ASSESSMENT</p>
+              <h2 class="panel-title" style="margin-bottom:0;">สถิติการเรียนรู้พลเมืองดิจิทัล</h2>
+            </div>
+            <div style="display:flex; gap:var(--space-xs);">
+              <button class="btn-ghost btn-sm" onclick="exportLearningCsv()">
+                <i data-lucide="download" aria-hidden="true"></i>
+                ส่งออก CSV
+              </button>
+              <button id="btn-reset-progress" class="btn-ghost btn-sm" onclick="handleResetProgress(this)">
+                รีเซ็ตสถิติ
+              </button>
+            </div>
+          </div>
+
+          <div class="charts-row">
+            <div>
+              <div style="font-size:var(--label-size); color:var(--on-surface-variant); margin-bottom:6px;">
+                เรดาร์สมรรถนะ 8 ทักษะ DQ (ผู้เล่น vs เกณฑ์ชั้นเรียน)
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-dq-radar"></canvas>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:var(--label-size); color:var(--on-surface-variant); margin-bottom:6px;">
+                ความแม่นยำรายหมวดหมู่พลเมืองดิจิทัล (%)
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-topic-bar"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:var(--space-lg);">
+            <div style="font-size:var(--label-size); color:var(--on-surface-variant); margin-bottom:6px;">
+              บันทึกผลการตอบควิซล่าสุดของนักเรียน
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ด่าน / หัวข้อ</th>
+                    <th>ทักษะ DQ</th>
+                    <th>สถานะ</th>
+                    <th class="num">EXP</th>
+                  </tr>
+                </thead>
+                <tbody id="attempt-table-body">
+                  <tr>
+                    <td colspan="4" style="color:var(--on-surface-variant); text-align:center;">ยังไม่มีประวัติการตอบควิซ — ลองเปิดหีบสมบัติในโหมดผจญภัย 3D</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Knowledge Codex Section inside Admin -->
+      <div class="panel">
+        <p class="coord-label">CURRICULUM REFERENCE // NOTEBOOK SOURCES</p>
+        <h2 class="panel-title">คลังเนื้อหาพลเมืองดิจิทัลประจำหลักสูตร (สำหรับคุณครูและนักเรียน)</h2>
+        <div class="codex-grid" id="admin-codex-grid"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="sources-footer">
+  <strong>แหล่งข้อมูลอ้างอิงในเนื้อหาการเรียนรู้:</strong>
+  DigiTech การเป็นพลเมืองดิจิทัล (Ribble &amp; Park 3S Framework และองค์ประกอบ 9 ประการ) ·
+  สำนักงานส่งเสริมเศรษฐกิจดิจิทัล (depa) และ DQ Institute (8 ทักษะความฉลาดทางดิจิทัล) ·
+  ทีเอ็มบีธนชาต (ttb) และ Ditto (Active &amp; Passive Digital Footprint) ·
+  Krunum Classroom และสถาบันสื่อเด็กและเยาวชน (หลักปฏิบัติ PDPA 8 ประการ) ·
+  UNICEF Thailand 2568 (คู่มือความปลอดภัยออนไลน์สำหรับเด็กและเยาวชน และสายด่วน 1387 / 1300 / 1441) ·
+  OKMD Knowledge Portal และ LifeLongLearningDigital (สิทธิ หน้าที่ มารยาทดิจิทัล และการรู้เท่าทันสื่อ)
+</footer>
+
+<!-- ==================== QUIZ MODAL (Chest / Prismatic Gate) ==================== -->
+<div id="quiz-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+      <span class="badge brass" id="quiz-badge">หีบสมบัติแห่งปัญญา</span>
+      <span class="badge" id="quiz-skill-tag">DQ Skill</span>
+    </div>
+    <h3 id="quiz-modal-title" class="panel-title" style="margin-top:var(--space-xs);">คำถามพลเมืองดิจิทัล</h3>
+    <p id="quiz-question-text" style="font-size:1.05rem; margin:var(--space-sm) 0;"></p>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+    <div style="display:flex; justify-content:flex-end; gap:var(--space-sm); margin-top:var(--space-md);">
+      <button id="quiz-close-btn" class="btn-ghost" onclick="closeQuizModal()">ปิดหน้าต่าง</button>
+      <button id="quiz-continue-btn" class="btn-primary" style="display:none;" onclick="completeQuizReward()">รับรางวัลและเดินทางต่อ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CODEX MODAL ==================== -->
+<div id="codex-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="codex-modal-title">
+  <div class="modal-card" style="width:min(920px, 100%);">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md);">
+      <div>
+        <p class="coord-label">AETHERIA ARCHIVES</p>
+        <h3 id="codex-modal-title" class="panel-title" style="margin:0;">คลังความรู้พลเมืองดิจิทัล</h3>
+      </div>
+      <button class="btn-ghost btn-sm" onclick="closeCodexModal()">ปิด</button>
+    </div>
+    <div class="codex-grid" id="modal-codex-grid"></div>
+  </div>
+</div>
+
+<api-shim></api-shim>
+
+<script>
+/* ============================================================================
+   1. GROUNDED DIGITAL CITIZENSHIP CURRICULUM & 5 BIOME DEFINITIONS
+   ============================================================================ */
+
+const DQ_SKILLS = [
+  `1. รักษาอัตลักษณ์ดิจิทัล (Identity)`,
+  `2. สมดุลเวลาหน้าจอ (Screen Time)`,
+  `3. จัดการภัยคุกคาม (Cyber-Risk)`,
+  `4. ความปลอดภัยไซเบอร์ (Cybersecurity)`,
+  `5. เห็นอกเห็นใจผู้อื่น (Empathy)`,
+  `6. จัดการรอยเท้าดิจิทัล (Footprint)`,
+  `7. คิดวิเคราะห์สื่อ (Media Literacy)`,
+  `8. จัดการความเป็นส่วนตัว (Privacy)`
+];
+
+const TOPIC_BUCKETS = [
+  `3S Framework & อัตลักษณ์`,
+  `Digital Footprint`,
+  `Cyberbullying & ความปลอดภัย`,
+  `PDPA & ความเป็นส่วนตัว`,
+  `Media Literacy & กฎหมาย`
+];
+
+const CODEX_CARDS = [
+  {
+    title: `กรอบแนวคิด 3S (Ribble & Park, 2021)`,
+    points: [
+      `Savvy (Educate Yourself / Others): มีความรู้ทางเทคโนโลยีและแบ่งปันความรู้อย่างสร้างสรรค์`,
+      `Safe (Protect Yourself / Others): ป้องกันตนเองและผู้อื่นจากความเสี่ยงและอาชญากรรมไซเบอร์`,
+      `Social (Respect Yourself / Others): เคารพสิทธิ เสรีภาพ และมีมารยาททางดิจิทัล (Digital Etiquette)`
+    ]
+  },
+  {
+    title: `Digital Footprint: Active vs Passive`,
+    points: [
+      `Active Footprint: ร่องรอยที่ตั้งใจเปิดเผย เช่น โพสต์ คอมเมนต์ แชร์รูป ส่งอีเมล — แม้ลบแล้วก็ยังสืบค้นได้`,
+      `Passive Footprint: ร่องรอยที่ทิ้งไว้โดยไม่รู้ตัว เช่น IP Address, Search History, รหัสผ่านที่บันทึกอัตโนมัติ`,
+      `ผลสำรวจ CareerBuilder: กว่า 70% ของผู้ประกอบการตรวจโซเชียลผู้สมัคร และกว่า 40% ปฏิเสธผู้โพสต์ไม่เหมาะสม`
+    ]
+  },
+  {
+    title: `ความปลอดภัยเยาวชน (UNICEF 2568)`,
+    points: [
+      `55.3% ของเยาวชนอายุไม่เกิน 25 ปีเคยถูก Cyberbullying (ไทยสูงอันดับ 2 ของโลก) และ 12% เคยถูก Online Grooming`,
+      `วิธีรับมือ: หยุดโต้ตอบทันที บล็อก เก็บหลักฐานภาพหน้าจอ และแจ้งผู้ใหญ่หรือเจ้าหน้าที่`,
+      `สายด่วนช่วยเหลือ: สายด่วนเพื่อเด็ก 1387 · พม. 1300 · ตำรวจไซเบอร์ 1441`
+    ]
+  },
+  {
+    title: `หลักปฏิบัติ PDPA 8 ประการ`,
+    points: [
+      `1) ขอความยินยอม (Consent) ก่อนเก็บ ใช้ เปิดเผย 2) แจ้งวัตถุประสงค์ชัดเจน 3) เก็บเท่าที่จำเป็น (Minimization)`,
+      `4) รักษาความปลอดภัยข้อมูล 5) เจ้าของข้อมูลมีสิทธิเข้าถึง แก้ไข ลบ และถอนความยินยอมได้ตลอดเวลา`,
+      `6) ห้ามเปิดเผยบุคคลที่สามโดยไร้ความยินยอม 7) โอนข้ามพรมแดนตามกฎหมาย 8) กำหนดระยะเวลาจัดเก็บ`
+    ]
+  },
+  {
+    title: `กลลวงออนไลน์และการป้องกันตัว`,
+    points: [
+      `Scam & Phishing: อีเมลหรือเว็บปลอมหลอกให้ยืนยันรหัสบัตรเครดิต/บัญชีเพื่อขโมยข้อมูล`,
+      `Identity Theft: การนำข้อมูลส่วนบุคคลไปเปิดบัญชีหรือทำธุรกรรมโดยมิชอบ`,
+      `การป้องกัน: ตั้งรหัสผ่านรัดกุม เปิดยืนยันตัวตนหลายขั้นตอน (MFA) ปิด Bluetooth เมื่อไม่ใช้ เลี่ยง Wi-Fi สาธารณะที่ไม่ปลอดภัย`
+    ]
+  },
+  {
+    title: `รู้เท่าทันสื่อ & จริยธรรมดิจิทัล`,
+    points: [
+      `ประเมินโพสต์ด้วย 3 คำถามก่อนแชร์: จริงหรือไม่? เป็นธรรมหรือไม่? จำเป็นต้องส่งต่อหรือไม่?`,
+      `สิทธิมนุษยชนในโลกจริงมีผลในโลกดิจิทัลเช่นกัน: เคารพทรัพย์สินทางปัญญา (ลิขสิทธิ์ / Creative Commons) และ พ.ร.บ. คอมพิวเตอร์ฯ`,
+      `Be the Master of Technology, not Slave: ควบคุมเวลาหน้าจอให้สมดุลระหว่างโลกออนไลน์และโลกจริง`
+    ]
+  }
+];
+
+const BUILTIN_STAGES = [
+  {
+    id: 0,
+    name: `Emerald Village`,
+    thName: `หมู่บ้านมรกต`,
+    theme: `กรอบ 3S & อัตลักษณ์ดิจิทัล`,
+    topicBucket: `3S Framework & อัตลักษณ์`,
+    lore: `หมู่บ้านริมน้ำตกอันอบอุ่นภายใต้แสงแดดสีทอง ทว่า "โกเลมข่าวลือ" กำลังแพร่คำพูดไร้ความรับผิดชอบทั่วตลาดออนไลน์ จงใช้หลัก 3S (Savvy, Safe, Social) และมารยาทดิจิทัลกอบกู้ความสงบสุขกลับคืนมา`,
+    biomeType: `emerald`,
+    skyColor: 0x73b9d7,
+    fogColor: 0x8cc8b5,
+    fogDensity: 0.008,
+    sunColor: 0xffe29a,
+    sunIntensity: 1.45,
+    groundColor: 0x3b8f54,
+    accentColor: 0xdfaa5b,
+    enemyName: `โทรลล์ปล่อยข่าวลือ`,
+    bossName: `Gossip Golem`,
+    hasSwitches: false,
+    gateQuestion: {
+      prompt: `ประตูมรกตถาม: กรอบแนวคิดการเป็นพลเมืองดิจิทัล 3S ของ Ribble & Park (2021) ประกอบด้วยอะไรบ้าง?`,
+      skill: DQ_SKILLS[0],
+      options: [
+        `Savvy (รู้และแบ่งปันความรู้), Safe (ป้องกันตนเองและผู้อื่น), Social (เคารพตนเองและผู้อื่น)`,
+        `Speed (ใช้งานเร็ว), Share (แชร์ทุกอย่าง), Secret (ซ่อนตัวตนทั้งหมด)`,
+        `Search (ค้นหาเก่ง), Sell (ขายของออนไลน์), Stream (ถ่ายทอดสดตลอดเวลา)`,
+        `Save (ประหยัดเน็ต), Silent (ไม่แสดงความเห็น), Solo (ใช้งานคนเดียว)`
+      ],
+      correct: 0,
+      explain: `ถูกต้อง! กรอบ 3S คือ Savvy (Educate Yourself/Others), Safe (Protect Yourself/Others) และ Social (Respect Yourself/Others) พร้อมองค์ประกอบ 9 ประการ`
+    },
+    questions: [
+      {
+        prompt: `พลเมืองดิจิทัลที่ดีในฐานะผู้ส่งสาร (Digital Etiquette) ควรปฏิบัติอย่างไรเมื่อพบข้อความเห็นต่างในกลุ่มสาธารณะ?`,
+        skill: DQ_SKILLS[4],
+        options: [
+          `ใช้ถ้อยคำสุภาพ เคารพสิทธิและความแตกต่าง ไม่หมิ่นประมาทหรือยุยงให้แตกแยก`,
+          `ใช้คำหยาบคายตอบโต้ทันทีเพื่อปกป้องความเห็นของตน`,
+          `แคปภาพหน้าจอและนำข้อมูลส่วนตัวของอีกฝ่ายมาประจาน`,
+          `สร้างบัญชีปลอมหลายบัญชีเพื่อรุมรายงานอีกฝ่าย`
+        ],
+        correct: 0,
+        explain: `ตามหลัก Digital Etiquette และองค์ประกอบที่ 4 พลเมืองดิจิทัลต้องมีมารยาทและความรับผิดชอบ ไม่ส่งสารหมิ่นประมาทหรือสร้างความแตกแยก`
+      },
+      {
+        prompt: `ข้อใดสะท้อนถึง "การตระหนักถึงความสามารถในการเข้าถึงเทคโนโลยีของผู้อื่น" (Digital Access)?`,
+        skill: DQ_SKILLS[0],
+        options: [
+          `ไม่ดูหมิ่นผู้ที่ขาดทักษะดิจิทัล และช่วยแนะนำหรือสนับสนุนให้เข้าถึงอย่างเสมอภาค`,
+          `หัวเราะเยาะผู้สูงอายุที่ใช้งานแอปพลิเคชันไม่คล่อง`,
+          `จำกัดให้เฉพาะผู้ที่มีอุปกรณ์ราคาแพงเท่านั้นมีส่วนร่วมในสังคมออนไลน์`,
+          `บังคับให้ทุกคนต้องเชื่อมต่ออินเทอร์เน็ตความเร็วสูงตลอด 24 ชั่วโมง`
+        ],
+        correct: 0,
+        explain: `โอกาสในการเข้าถึงและทักษะของแต่ละคนต่างกัน พลเมืองดิจิทัลที่ดีไม่ควรเลือกปฏิบัติหรือดูหมิ่น แต่ควรช่วยเสริมสร้างความเสมอภาค`
+      },
+      {
+        prompt: `หลักการสำคัญของ UNESCO (2017) เกี่ยวกับสิทธิและหน้าที่ในโลกดิจิทัลข้อใดถูกต้องที่สุด?`,
+        skill: DQ_SKILLS[0],
+        options: [
+          `สิทธิมนุษยชนในโลกจริงมีผลในโลกดิจิทัล และการใช้สิทธิต้องไม่ก่อผลกระทบด้านลบต่อผู้อื่น`,
+          `โลกออนไลน์ไม่มีกฎหมายควบคุม จึงสามารถแสดงออกโดยไม่ต้องรับผิดชอบใดๆ`,
+          `เสรีภาพในการแสดงออกหมายถึงสามารถคัดลอกผลงานผู้อื่นโดยไม่ต้องให้เครดิตได้`,
+          `สิทธิความเป็นส่วนตัวมีผลเฉพาะในโลกจริงเท่านั้น`
+        ],
+        correct: 0,
+        explain: `UNESCO ย้ำว่าสิทธิมนุษยชนในโลกจริงมีผลในโลกดิจิทัลเช่นกัน เราจึงมีหน้าที่เคารพสิทธิและความเป็นส่วนตัวของผู้อื่นควบคู่กัน`
+      }
+    ]
+  },
+  {
+    id: 1,
+    name: `Enchanted Forest`,
+    thName: `ป่าเวทมนตร์เรืองแสง`,
+    theme: `รอยเท้าดิจิทัล (Digital Footprint)`,
+    topicBucket: `Digital Footprint`,
+    lore: `ภายใต้หมอกสีฟ้าม่วงและเห็ดยักษ์เรืองแสง ทุกก้าวเดินและทุกคลิกของคุณล้วนทิ้งประกายเวทไว้เบื้องหลัง "Footprint Phantom" กำลังสะกดรอยจากข้อมูลที่ถูกทิ้งไว้โดยไม่ระวัง จงแยกแยะ Active และ Passive Footprint ให้กระจ่าง`,
+    biomeType: `enchanted`,
+    skyColor: 0x161230,
+    fogColor: 0x281e4f,
+    fogDensity: 0.021,
+    sunColor: 0x9cb8ff,
+    sunIntensity: 0.85,
+    groundColor: 0x1b2342,
+    accentColor: 0x7cc4e8,
+    enemyName: `ภูตสืบค้นร่องรอย`,
+    bossName: `Footprint Phantom`,
+    hasSwitches: false,
+    gateQuestion: {
+      prompt: `ประตูเรืองแสงถาม: จากผลสำรวจ CareerBuilder รอยเท้าดิจิทัลส่งผลต่อการทำงานอย่างไร?`,
+      skill: DQ_SKILLS[5],
+      options: [
+        `ผู้ประกอบการกว่า 70% ใช้โซเชียลมีเดียสืบค้นผู้สมัคร และกว่า 40% ปฏิเสธผู้ที่โพสต์ไม่เหมาะสม`,
+        `บริษัทดูเฉพาะ Resume กระดาษเท่านั้น ไม่เคยตรวจสอบโซเชียลมีเดีย`,
+        `หากกดลบโพสต์ที่ไม่เหมาะสมแล้ว ข้อมูลจะหายไปถาวรและไม่สามารถสืบค้นได้อีก`,
+        `การโพสต์อวดทรัพย์สินและแชร์พิกัดบ้านช่วยให้ได้งานง่ายขึ้น`
+      ],
+      correct: 0,
+      explain: `ผลสำรวจ CareerBuilder ระบุว่าผู้ประกอบการกว่า 70% สืบค้นโซเชียลของผู้สมัคร และกว่า 40% ปฏิเสธรับเข้าทำงานหากพบโพสต์ที่ไม่เหมาะสม`
+    },
+    questions: [
+      {
+        prompt: `พฤติกรรมใดต่อไปนี้จัดเป็น "Passive Digital Footprint" (รอยเท้าที่ทิ้งไว้โดยไม่เจตนา/ไม่รู้ตัว)?`,
+        skill: DQ_SKILLS[5],
+        options: [
+          `หมายเลข IP Address, ประวัติการค้นหา (Search History) และรหัสผ่านที่เบราว์เซอร์บันทึกอัตโนมัติ`,
+          `การเขียนบล็อกสาธารณะและการโพสต์รูปภาพท่องเที่ยวลงบน Instagram`,
+          `การพิมพ์คอมเมนต์แสดงความคิดเห็นใต้คลิปวิดีโอ YouTube`,
+          `การส่งอีเมลสมัครงานพร้อมแนบ Portfolio ของตนเอง`
+        ],
+        correct: 0,
+        explain: `Passive Digital Footprint คือข้อมูลที่ถูกบันทึกโดยไม่ได้ตั้งใจเปิดเผย เช่น IP Address, Search History หรือรหัสผ่านที่บันทึกอัตโนมัติ`
+      },
+      {
+        prompt: `ข้อใดเป็นวิธีป้องกันความเสี่ยงจาก Passive Digital Footprint ที่ถูกต้อง?`,
+        skill: DQ_SKILLS[3],
+        options: [
+          `ปิดโหมด Bluetooth เมื่อไม่ใช้งาน, อัปเดตระบบปฏิบัติการเสมอ และไม่ใช้ Wi-Fi สาธารณะเพื่อส่งข้อมูลส่วนตัว`,
+          `เปิด Bluetooth ค้างไว้ตลอดเวลาเพื่อรับส่งไฟล์ได้สะดวกรวดเร็ว`,
+          `บันทึกรหัสผ่านธนาคารไว้บนคอมพิวเตอร์สาธารณะเพื่อไม่ต้องจำ`,
+          `กดตอบแบบสอบถามในเว็บไซต์ที่ไม่ใช่ Official Account เพื่อรับของรางวัล`
+        ],
+        correct: 0,
+        explain: `การปิด Bluetooth เมื่อไม่ใช้ เลี่ยง Wi-Fi สาธารณะที่ไม่ปลอดภัย และอัปเดต OS สม่ำเสมอ ช่วยลดช่องโหว่การดึงข้อมูลแบบ Passive`
+      },
+      {
+        prompt: `เหตุใดเราจึงต้องระมัดระวังเป็นพิเศษก่อนโพสต์ข้อความหรือภาพลงโซเชียลมีเดีย (Active Digital Footprint)?`,
+        skill: DQ_SKILLS[5],
+        options: [
+          `เพราะแม้จะลบโพสต์หรือคอมเมนต์ไปแล้ว ร่องรอยดิจิทัลยังอาจถูกสืบค้นและคงอยู่ในโลกออนไลน์ได้ตลอดไป`,
+          `เพราะระบบจะลบทุกโพสต์ให้อัตโนมัติภายใน 24 ชั่วโมง`,
+          `เพราะผู้ที่กดไลก์เท่านั้นที่จะเห็นข้อความที่เราลบไปแล้ว`,
+          `เพราะ Active Footprint ไม่มีผลต่อการเข้าศึกษาต่อหรือสมัครงาน`
+        ],
+        correct: 0,
+        explain: `ข้อมูลที่โพสต์แบบ Active สามารถถูกบันทึก ทำซ้ำ และสืบค้นย้อนหลังได้แม้เจ้าตัวจะกดลบไปแล้ว จึงต้องคิดก่อนคลิกเสมอ`
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: `Frostpeak Mountain`,
+    thName: `ยอดเขาเหมันต์`,
+    theme: `Cyberbullying, สมดุลเวลา & Empathy`,
+    topicBucket: `Cyberbullying & ความปลอดภัย`,
+    lore: `พายุหิมะเยือกแข็งโหมกระหน่ำถ้ำคริสตัลน้ำแข็ง สะท้อนความเย็นชาของการกลั่นแกล้งทางไซเบอร์และภาวะติดจอ จงเอาชนะ "Cryo-Bully Yeti" ด้วยความรู้เท่าทันภัยเยาวชนและความเห็นอกเห็นใจ (Digital Empathy)`,
+    biomeType: `frost`,
+    skyColor: 0x9ac6de,
+    fogColor: 0xb7dff0,
+    fogDensity: 0.016,
+    sunColor: 0xe6f8ff,
+    sunIntensity: 1.35,
+    groundColor: 0xd9eef7,
+    accentColor: 0x7cc4e8,
+    enemyName: `อิมพ์บูลลี่น้ำแข็ง`,
+    bossName: `Cryo-Bully Yeti`,
+    hasSwitches: false,
+    gateQuestion: {
+      prompt: `ประตูคริสตัลน้ำแข็งถาม: หากเด็กหรือเยาวชนเผชิญการกลั่นแกล้งทางไซเบอร์ (Cyberbullying) หรือการล่อลวงออนไลน์ (Online Grooming) ขั้นตอนใดถูกต้องที่สุด?`,
+      skill: DQ_SKILLS[2],
+      options: [
+        `หยุดโต้ตอบ บล็อกผู้ก่อเหตุ เก็บหลักฐาน และขอความช่วยเหลือจากผู้ใหญ่หรือสายด่วน (เช่น 1387, 1300, 1441)`,
+        `ด่าทอกลับด้วยถ้อยคำรุนแรงกว่าเดิมเพื่อแสดงความเข้มแข็ง`,
+        `ลบหลักฐานการสนทนาทั้งหมดทิ้งและเก็บเป็นความลับไม่บอกใคร`,
+        `ยอมนัดพบตามลำพังเพื่อเคลียร์ปัญหาให้จบ`
+      ],
+      correct: 0,
+      explain: `คู่มือความปลอดภัยออนไลน์ UNICEF 2568 แนะนำให้หยุดโต้ตอบ บล็อก เก็บหลักฐาน ขอความช่วยเหลือจากผู้ใหญ่ที่ไว้วางใจ หรือติดต่อสายด่วน 1387 / พม. 1300 / ตำรวจไซเบอร์ 1441`
+    },
+    questions: [
+      {
+        prompt: `จากรายงานคู่มือความปลอดภัยออนไลน์สำหรับเด็กและเยาวชน 2568 (UNICEF Thailand) ข้อเท็จจริงใดถูกต้องเกี่ยวกับสถานการณ์ Cyberbullying ในไทย?`,
+        skill: DQ_SKILLS[2],
+        options: [
+          `กว่าครึ่งหนึ่ง (55.3%) ของเยาวชนอายุไม่เกิน 25 ปีเคยถูกกลั่นแกล้งออนไลน์ และไทยมีอัตราสูงเป็นอันดับ 2 ของโลก`,
+          `มีเยาวชนไม่ถึง 5% เท่านั้นที่เคยเผชิญการกลั่นแกล้งทางออนไลน์`,
+          `Online Grooming ไม่เคยเกิดขึ้นกับเด็กช่วงอายุ 9–18 ปีในประเทศไทย`,
+          `การติดเกมและพนันออนไลน์ไม่พบในกลุ่มเยาวชน`
+        ],
+        correct: 0,
+        explain: `รายงานระบุว่า 55.3% เคยถูก Cyberbullying (อันดับ 2 ของโลก), 12% เคยถูก Online Grooming, 43.6% เคยพนันออนไลน์ และ 32.3% ระบุว่าติดเกม`
+      },
+      {
+        prompt: `การบริหารจัดการปริมาณการใช้เทคโนโลยีดิจิทัลที่ไม่สมดุล (Screen Time) ก่อให้เกิดผลเสียอย่างไรตามข้อมูลของ depa?`,
+        skill: DQ_SKILLS[1],
+        options: [
+          `กระทบหน้าที่ในโลกจริง และส่งผลเสียต่อสุขภาพ เช่น สายตา พักผ่อนไม่เพียงพอ ภาวะติดจอ และออฟฟิศซินโดรม`,
+          `ช่วยให้สายตาคมชัดขึ้นและลดความเครียดสะสมเสมอ`,
+          `ทำให้ความสัมพันธ์แบบพบหน้าในครอบครัวแข็งแรงขึ้นโดยอัตโนมัติ`,
+          `ไม่มีผลกระทบใดๆ หากใช้งานในช่วงเวลากลางคืน`
+        ],
+        correct: 0,
+        explain: `การขาดสมดุลเวลาหน้าจอส่งผลเสียทั้งหน้าที่รับผิดชอบในโลกจริง สุขภาพกาย-ใจ ภาวะติดจอ ออฟฟิศซินโดรม และความสัมพันธ์ในสังคม`
+      },
+      {
+        prompt: `ข้อใดแสดงถึงทักษะ "Digital Empathy" (ความเห็นอกเห็นใจในโลกดิจิทัล)?`,
+        skill: DQ_SKILLS[4],
+        options: [
+          `ไม่ด่วนตัดสินผู้อื่น ช่วยเหลือและส่งต่อความรู้ที่เป็นประโยชน์ พร้อมให้กำลังใจอย่างสร้างสรรค์`,
+          `แชร์คลิปความผิดพลาดของเพื่อนเพื่อให้คนทั้งโรงเรียนหัวเราะ`,
+          `ปล่อยผ่านเมื่อเห็นเพื่อนถูกข่มขู่เพราะไม่ใช่เรื่องของตนเอง`,
+          `คอมเมนต์วิจารณ์รูปร่างหน้าตาของผู้อื่นเพื่อความสนุกสนาน`
+        ],
+        correct: 0,
+        explain: `Digital Empathy คือความเข้าใจผู้อื่น ไม่ด่วนตัดสิน แสดงน้ำใจเอื้ออาทร และเป็นกระบอกเสียงในเรื่องที่ดีต่อสังคมออนไลน์`
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: `Sunken Kingdom`,
+    thName: `อาณาจักรทะเลทรายสาบสูญ`,
+    theme: `PDPA, ความเป็นส่วนตัว & ป้องกัน Phishing`,
+    topicBucket: `PDPA & ความเป็นส่วนตัว`,
+    lore: `ซากวิหารหินโบราณกลางทะเลทรายสีทองต้องพายุทรายแผดเผา "Pharaoh Phish" ได้ซ่อนกลไกสวิตช์โบราณ 3 แท่นไว้รอบวิหารเพื่อขโมยข้อมูลส่วนบุคคล จงปลุกสวิตช์ทั้ง 3 แท่นและใช้หลัก PDPA 8 ประการทำลายกับดักฟิชชิง!`,
+    biomeType: `desert`,
+    skyColor: 0xe6b566,
+    fogColor: 0xdca755,
+    fogDensity: 0.014,
+    sunColor: 0xffd785,
+    sunIntensity: 1.65,
+    groundColor: 0xd6a656,
+    accentColor: 0x52d19c,
+    enemyName: `สแคแรับฟิชชิง`,
+    bossName: `Pharaoh Phish`,
+    hasSwitches: true,
+    gateQuestion: {
+      prompt: `ประตูวิหารสุริยันถาม: ตามหลักปฏิบัติ PDPA ของไทย หากองค์กรต้องการนำข้อมูลส่วนบุคคลไปใช้เพื่อวัตถุประสงค์ใหม่นอกเหนือจากที่แจ้งไว้เดิม ต้องทำอย่างไร?`,
+      skill: DQ_SKILLS[7],
+      options: [
+        `ต้องแจ้งวัตถุประสงค์ใหม่ให้ชัดเจนและขอความยินยอมเพิ่มเติมจากเจ้าของข้อมูลก่อนเสมอ`,
+        `สามารถนำไปใช้ได้ทันทีโดยไม่ต้องแจ้งเพราะเคยขอข้อมูลไว้แล้ว`,
+        `นำไปขายต่อให้บุคคลที่สามได้หากไม่ได้ระบุห้ามไว้`,
+        `เก็บข้อมูลไว้ตลอดไปโดยไม่ต้องมีระยะเวลาจัดเก็บ`
+      ],
+      correct: 0,
+      explain: `หลัก Purpose Specification และ Consent ใน PDPA ห้ามนำข้อมูลไปใช้เกินวัตถุประสงค์ที่แจ้งไว้เดิมโดยไม่ได้รับความยินยอมเพิ่มเติม`
+    },
+    questions: [
+      {
+        prompt: `ข้อใดอธิบาย "การหลอกลวงแบบฟิชชิง (Phishing)" และ "การโจรกรรมเอกลักษณ์บุคคล (Identity Theft)" ได้ถูกต้อง?`,
+        skill: DQ_SKILLS[3],
+        options: [
+          `Phishing ใช้อีเมลหรือเว็บปลอมหลอกขอข้อมูลส่วนตัว เพื่อนำไปสวมรอยเปิดบัญชีหรือทำธุรกรรมทางการเงิน (Identity Theft)`,
+          `Phishing คือการตั้งรหัสผ่านหลายขั้นตอนเพื่อป้องกันบัญชี`,
+          `Identity Theft คือการขอเข้าถึงข้อมูลของตนเองตามสิทธิ PDPA`,
+          `Phishing เกิดขึ้นเฉพาะการซื้อสินค้าด้วยเงินสดเท่านั้น`
+        ],
+        correct: 0,
+        explain: `Phishing คือการปลอมอีเมลหรือเว็บไซต์เพื่อหลอกล้วงข้อมูลส่วนบุคคลหรือข้อมูลบัตรเครดิต นำไปสู่ Identity Theft`
+      },
+      {
+        prompt: `สิทธิของเจ้าของข้อมูลส่วนบุคคล (Data Subject Rights) ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) ข้อใดถูกต้อง?`,
+        skill: DQ_SKILLS[7],
+        options: [
+          `เจ้าของข้อมูลมีสิทธิขอเข้าถึง แก้ไข ลบ ระงับการใช้ และขอถอนความยินยอมที่ได้ให้ไว้ก่อนหน้าได้ตลอดเวลา`,
+          `เมื่อกดยินยอมแล้วจะไม่สามารถขอถอนความยินยอมหรือขอลบข้อมูลได้อีก`,
+          `เจ้าของข้อมูลไม่มีสิทธิทราบวัตถุประสงค์ในการเก็บรวบรวมข้อมูล`,
+          `ผู้ควบคุมข้อมูลสามารถเปิดเผยข้อมูลแก่บุคคลที่สามได้โดยอิสระ`
+        ],
+        correct: 0,
+        explain: `PDPA คุ้มครองสิทธิเจ้าของข้อมูลในการเข้าถึง แก้ไข ลบ ระงับการใช้ และถอนความยินยอมได้ตลอดเวลา รวมถึงหลัก Data Minimization`
+      },
+      {
+        prompt: `หลักการ "Data Minimization" ในกฎหมาย PDPA หมายถึงข้อใด?`,
+        skill: DQ_SKILLS[7],
+        options: [
+          `เก็บรวบรวมข้อมูลส่วนบุคคลเท่าที่จำเป็นและเกี่ยวข้องกับวัตถุประสงค์ที่แจ้งไว้เท่านั้น ไม่เก็บข้อมูลส่วนเกิน`,
+          `เก็บข้อมูลให้มากที่สุดเท่าที่จะทำได้เผื่อใช้ในอนาคต`,
+          `บีบอัดไฟล์ข้อมูลให้มีขนาดเล็กที่สุดโดยไม่เข้ารหัส`,
+          `ส่งข้อมูลข้ามประเทศโดยไม่ต้องขอความยินยอม`
+        ],
+        correct: 0,
+        explain: `Data Minimization กำหนดให้ผู้ควบคุมข้อมูลเก็บเฉพาะข้อมูลที่จำเป็นและสอดคล้องกับวัตถุประสงค์ที่แจ้งแก่เจ้าของข้อมูลเท่านั้น`
+      }
+    ]
+  },
+  {
+    id: 4,
+    name: `Shadow Kingdom`,
+    thName: `อาณาจักรเงามืด`,
+    theme: `รู้เท่าทันสื่อ (Media Literacy) & กฎหมายดิจิทัล`,
+    topicBucket: `Media Literacy & กฎหมาย`,
+    lore: `ปราสาทหินสีดำทะมึนใต้ฟากฟ้าสีม่วงเข้มและละอองพิษของข่าวลวง "Lord Disinfo" กำลังบิดเบือนความจริงทั่วอาณาจักร จงใช้ทักษะคิดวิเคราะห์ เช็กก่อนแชร์ และเคารพกฎหมายดิจิทัลเพื่อพิชิตจอมมารแห่งความเท็จ!`,
+    biomeType: `shadow`,
+    skyColor: 0x12081f,
+    fogColor: 0x1b0d30,
+    fogDensity: 0.019,
+    sunColor: 0xc084fc,
+    sunIntensity: 0.9,
+    groundColor: 0x181326,
+    accentColor: 0xe07a5f,
+    enemyName: `อัศวินข่าวปลอม`,
+    bossName: `Lord Disinfo`,
+    hasSwitches: false,
+    gateQuestion: {
+      prompt: `ประตูอาณาจักรเงามืดถาม: ก่อนส่งต่อโพสต์สาธารณะ เราควรประเมินด้วย 3 คำถามหลักข้อใดตามแนวทางปฏิบัติพลเมืองดิจิทัล?`,
+      skill: DQ_SKILLS[6],
+      options: [
+        `จริงหรือไม่? เป็นธรรมหรือไม่? และจำเป็นต้องส่งต่อหรือไม่?`,
+        `มียอดไลก์เยอะหรือไม่? ภาพสวยหรือไม่? และกำลังเป็นกระแสหรือไม่?`,
+        `เพื่อนสนิทส่งมาหรือไม่? ยาวเกิน 3 บรรทัดหรือไม่? และมีแฮชแท็กหรือไม่?`,
+        `หัวข้อชวนตกใจหรือไม่? ดราม่าหรือไม่? และทำให้คนคอมเมนต์เยอะหรือไม่?`
+      ],
+      correct: 0,
+      explain: `เกณฑ์ "ลงมือทำ 3 นาที" ในบทเรียนพลเมืองดิจิทัลให้ประเมินโพสต์ด้วย 3 คำถาม: จริงหรือไม่ เป็นธรรมหรือไม่ และจำเป็นต้องส่งต่อหรือไม่`
+    },
+    questions: [
+      {
+        prompt: `เมื่อพบข้อมูลหรือข่าวสารที่น่าตื่นตระหนกบนโซเชียลมีเดีย ทักษะ "Media and Information Literacy" ให้เราตรวจสอบสิ่งใดก่อนเชื่อหรือแชร์?`,
+        skill: DQ_SKILLS[6],
+        options: [
+          `ตรวจสอบแหล่งที่มาอ้างอิงที่แน่ชัด ความน่าเชื่อถือของข้อมูล และแยกแยะข้อมูลจริงกับข้อมูลเท็จ`,
+          `รีบแชร์ทันทีเพื่อให้เพื่อนรู้ก่อนใคร แม้ยังไม่ได้ตรวจสอบที่มา`,
+          `เชื่อถือทันทีหากข่าวมีภาพประกอบและข้อความตัวหนา`,
+          `ตัดสินความจริงจากจำนวนผู้กดแชร์เพียงอย่างเดียว`
+        ],
+        correct: 0,
+        explain: `Media & Information Literacy คือทักษะการคิดวิเคราะห์แยกแยะข้อมูลจริง-เท็จ ตรวจสอบแหล่งอ้างอิงที่เชื่อถือได้ก่อนตัดสินใจแชร์`
+      },
+      {
+        prompt: `ข้อใดเป็นการปฏิบัติตาม "การเคารพทรัพย์สินทางปัญญา" ในโลกดิจิทัลที่ถูกต้อง?`,
+        skill: DQ_SKILLS[0],
+        options: [
+          `ไม่คัดลอกผลงานผู้อื่นมาเป็นของตน อ้างอิงเครดิตเสมอ และเลือกใช้สื่อถูกลิขสิทธิ์หรือสัญญาอนุญาต Creative Commons`,
+          `ดาวน์โหลดภาพยนตร์และซอฟต์แวร์ละเมิดลิขสิทธิ์เพราะเป็นไฟล์ดิจิทัล`,
+          `ตัดลายน้ำเจ้าของภาพออกแล้วนำไปใช้ในงานโฆษณาของตน`,
+          `นำบทความผู้อื่นมาคัดลอกทั้งหมดโดยไม่ระบุที่มา`
+        ],
+        correct: 0,
+        explain: `พลเมืองดิจิทัลที่ดีต้องเคารพกฎหมายลิขสิทธิ์ ไม่ละเมิดทรัพย์สินทางปัญญา ให้เครดิตเจ้าของผลงาน หรือใช้สื่อภายใต้ Creative Commons`
+      },
+      {
+        prompt: `ความหมายโดยสรุปของคำขวัญ "Be the Master of Technology, not Slave" จากบทความ depa คือข้อใด?`,
+        skill: DQ_SKILLS[1],
+        options: [
+          `เป็นผู้ควบคุมและใช้เทคโนโลยีอย่างรู้เท่าทัน ปลอดภัย สร้างสรรค์ และไม่ตกเป็นทาสการเสพติดหน้าจอหรือข่าวลวง`,
+          `ต้องซื้ออุปกรณ์เทคโนโลยีรุ่นใหม่ล่าสุดทุกปีเพื่ออยู่เหนือผู้อื่น`,
+          `ปฏิเสธการใช้อินเทอร์เน็ตและเทคโนโลยีดิจิทัลทุกชนิด`,
+          `ใช้เทคโนโลยีเพื่อทำกำไรโดยไม่คำนึงถึงผลกระทบต่อสังคม`
+        ],
+        correct: 0,
+        explain: `Be the Master of Technology, not Slave คือการใช้เทคโนโลยีอย่างฉลาด สร้างสรรค์ รู้เท่าทันสื่อ ปกป้องข้อมูล และสมดุลต่อสุขภาพและสังคม`
+      }
+    ]
+  }
+];
+
+/* ============================================================================
+   2. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+   ============================================================================ */
+
+const DEFAULT_STATE = {
+  currentStageIdx: 0,
+  hero: {
+    level: 1,
+    exp: 0,
+    expNext: 100,
+    hp: 120,
+    maxHp: 120,
+    mana: 100,
+    maxMana: 100,
+    stamina: 100,
+    maxStamina: 100,
+    weaponIdx: 0,
+    keys: 0,
+    monstersDefeated: 0
+  },
+  clearedStages: [],
+  skillStats: DQ_SKILLS.map(function () { return { correct: 0, total: 0 }; }),
+  topicStats: TOPIC_BUCKETS.map(function () { return { correct: 0, total: 0 }; }),
+  attempts: [],
+  customStage: null,
+  soundEnabled: true,
+  volume: 0.7
+};
+
+let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+let currentMode = `adventure`;
+let activeStages = [];
+
+function rebuildStageList() {
+  activeStages = BUILTIN_STAGES.map(function (s) { return JSON.parse(JSON.stringify(s)); });
+  if (appState.customStage) {
+    activeStages.push(JSON.parse(JSON.stringify(appState.customStage)));
+  }
+}
+
+/* ส่งคะแนนขึ้น Google Sheet ผ่าน Apps Script */
+const SHEET_URL = `https://script.google.com/macros/s/AKfycbxNoOIQnn4W9HbmWRSAtn8mCzHwGvAwD-nImIsC1c6YsnQM5zfJlxYnsWbIL99x9eUa9w/exec`;
+const lastSent = {};
+
+function syncSheet() {
+  const p = appState.player;
+  if (!p) return;
+  const sum = function (key) {
+    return appState.topicStats.reduce(function (n, t) { return n + t[key]; }, 0);
+  };
+  const body = JSON.stringify({
+    name: p.name,
+    room: p.room,
+    no: p.no,
+    level: appState.hero.level,
+    cleared: appState.clearedStages.filter(function (id) { return id !== 99; }).length,
+    correct: sum(`correct`),
+    total: sum(`total`)
+  });
+  const id = `${p.no}|${p.name}`;
+  if (lastSent[id] === body) return; // ไม่มีอะไรเปลี่ยน ไม่ต้องส่งซ้ำ
+  lastSent[id] = body;
+  // text/plain + no-cors ทำให้ส่งจากไฟล์ในเครื่องได้
+  fetch(SHEET_URL, { method: `POST`, mode: `no-cors`, keepalive: true, headers: { 'Content-Type': `text/plain` }, body: body })
+    .catch(function () { delete lastSent[id]; });
+}
+
+async function saveState() {
+  syncSheet();
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+      await window.notebookAppApi.setAppState(appState);
+    } else {
+      localStorage.setItem(`aetheriaSave`, JSON.stringify(appState));
+    }
+    if (appState.player) {
+      const players = readPlayers();
+      players[playerId(appState.player)] = appState;
+      sessionPlayers = players;
+      localStorage.setItem(PLAYERS_KEY, JSON.stringify(players));
+    }
+  } catch (err) {
+    // Keep gameplay resilient if running outside host
+  }
+}
+
+async function loadInitialState() {
+  try {
+    {
+      const saved = window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`
+        ? await window.notebookAppApi.getAppState()
+        : JSON.parse(localStorage.getItem(`aetheriaSave`));
+      if (saved && typeof saved === `object`) {
+        appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
+        if (saved.hero) {
+          appState.hero = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE.hero)), saved.hero);
+        }
+        if (!Array.isArray(appState.skillStats) || appState.skillStats.length !== DQ_SKILLS.length) {
+          appState.skillStats = JSON.parse(JSON.stringify(DEFAULT_STATE.skillStats));
+        }
+        if (!Array.isArray(appState.topicStats) || appState.topicStats.length !== TOPIC_BUCKETS.length) {
+          appState.topicStats = JSON.parse(JSON.stringify(DEFAULT_STATE.topicStats));
+        }
+      }
+    }
+  } catch (err) {
+    // Fallback cleanly to default state
+  }
+  rebuildStageList();
+  if (appState.currentStageIdx >= activeStages.length) {
+    appState.currentStageIdx = 0;
+  }
+  if (!isStageUnlocked(appState.currentStageIdx)) appState.currentStageIdx = frontierStage();
+}
+
+/* ============================================================================
+   3. SYNTHESIZED WEB AUDIO SFX (No external audio files)
+   ============================================================================ */
+
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!appState.soundEnabled) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === `suspended`) {
+    audioCtx.resume().catch(function () {});
+  }
+  return audioCtx;
+}
+
+/* เสียงบรรยากาศประจำด่าน (สังเคราะห์ในเบราว์เซอร์) */
+let ambient = null;
+
+function stopAmbient() {
+  if (!ambient) return;
+  ambient.sources.forEach(function (n) { n.stop(); });
+  clearInterval(ambient.timer);
+  ambient.out.disconnect();
+  ambient = null;
+}
+
+// เสียงสั้นๆ หนึ่งครั้ง เช่น นกร้อง กระดิ่ง
+function ambientNote(ctx, out, type, from, to, dur, vol, delay) {
+  const t = ctx.currentTime + (delay || 0);
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.05, dur / 3));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g);
+  g.connect(out);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+}
+
+function updateAmbient() {
+  const stage = activeStages[appState.currentStageIdx];
+  if (!appState.soundEnabled || currentMode !== `adventure` || document.hidden || !stage) {
+    stopAmbient();
+    return;
+  }
+  const biome = stage.biomeType;
+  if (ambient && ambient.biome === biome) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  stopAmbient();
+
+  const out = ctx.createGain();
+  out.gain.value = 0.6;
+  out.connect(masterOut(ctx));
+  const sources = [];
+
+  // เสียงลม: สัญญาณรบกวนวนซ้ำผ่านฟิลเตอร์ ความถี่แกว่งช้าๆ
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  function wind(freq, q, vol, sweep, rate) {
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = `bandpass`;
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.value = vol;
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+    lfo.frequency.value = rate;
+    depth.gain.value = sweep;
+    lfo.connect(depth);
+    depth.connect(filter.frequency);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(out);
+    src.start();
+    lfo.start();
+    sources.push(src, lfo);
+  }
+  function drone(freq, type, vol) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.value = vol;
+    osc.connect(g);
+    g.connect(out);
+    osc.start();
+    sources.push(osc);
+  }
+
+  let every = 2000;
+  let event = function () {};
+  if (biome === `emerald`) {
+    // หมู่บ้าน: ลมเบาและนกร้อง
+    wind(500, 0.7, 0.05, 150, 0.12);
+    every = 1800;
+    event = function () {
+      const f = 2200 + Math.random() * 900;
+      for (let i = 0; i < 3; i++) ambientNote(ctx, out, `sine`, f, f * 1.35, 0.09, 0.05, i * 0.13);
+    };
+  } else if (biome === `enchanted`) {
+    // ป่าเวทมนตร์: จิ้งหรีดและเสียงกระดิ่งแก้ว
+    wind(300, 0.8, 0.04, 100, 0.08);
+    drone(110, `sine`, 0.035);
+    every = 1500;
+    event = function () {
+      for (let i = 0; i < 5; i++) ambientNote(ctx, out, `square`, 4200, 4200, 0.04, 0.008, i * 0.07);
+      const notes = [659, 784, 988, 1175];
+      const f = notes[Math.floor(Math.random() * notes.length)];
+      ambientNote(ctx, out, `sine`, f, f, 1.6, 0.045, 0.5);
+    };
+  } else if (biome === `frost`) {
+    // ยอดเขาหิมะ: ลมหนาวโหยหวน
+    wind(700, 6, 0.22, 350, 0.17);
+    wind(1400, 9, 0.07, 500, 0.09);
+    every = 4000;
+    event = function () { ambientNote(ctx, out, `sine`, 1800, 1750, 1.2, 0.025); };
+  } else if (biome === `desert`) {
+    // ทะเลทราย: ลมทรายและขลุ่ยแว่วไกล
+    wind(1000, 0.9, 0.09, 600, 0.11);
+    drone(98, `triangle`, 0.04);
+    every = 3500;
+    event = function () {
+      [392, 415, 494, 440].forEach(function (f, i) {
+        ambientNote(ctx, out, `triangle`, f, f * 1.01, 0.55, 0.045, i * 0.42);
+      });
+    };
+  } else {
+    // อาณาจักรเงามืด: เสียงครางต่ำและฟ้าร้อง
+    wind(180, 1.2, 0.18, 90, 0.07);
+    drone(55, `sawtooth`, 0.035);
+    drone(58, `sine`, 0.06);
+    every = 4500;
+    event = function () {
+      ambientNote(ctx, out, `sawtooth`, 90, 32, 1.8, 0.12);
+      ambientNote(ctx, out, `sine`, 233, 220, 2.2, 0.03, 1.5);
+    };
+  }
+
+  ambient = { biome: biome, out: out, sources: sources, timer: setInterval(event, every) };
+}
+
+// เบราว์เซอร์ให้เล่นเสียงได้หลังผู้ใช้แตะหรือกดปุ่มครั้งแรก
+[`pointerdown`, `keydown`].forEach(function (type) {
+  document.addEventListener(type, function () {
+    updateAmbient();
+    if (ambient) ensureAudio();
+  });
+});
+document.addEventListener(`visibilitychange`, updateAmbient);
+
+// ทุกเสียงผ่านตัวคุมระดับเสียงเดียวกัน
+let masterGain = null;
+function masterOut(ctx) {
+  if (!masterGain) {
+    masterGain = ctx.createGain();
+    masterGain.gain.value = appState.volume;
+    masterGain.connect(ctx.destination);
+  }
+  return masterGain;
+}
+
+function setVolume(percent) {
+  appState.volume = percent / 100;
+  if (masterGain) masterGain.gain.value = appState.volume;
+  saveState();
+}
+
+function playSfx(type) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(masterOut(ctx));
+
+    if (type === `sword`) {
+      osc.type = `triangle`;
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } else if (type === `bow`) {
+      osc.type = `sine`;
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(210, now + 0.11);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } else if (type === `spell`) {
+      osc.type = `sine`;
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(740, now + 0.25);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    } else if (type === `hit`) {
+      osc.type = `sawtooth`;
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.1);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    } else if (type === `chime`) {
+      osc.type = `triangle`;
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    } else if (type === `error`) {
+      osc.type = `sawtooth`;
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.2);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    }
+  } catch (e) {}
+}
+
+function toggleSound() {
+  appState.soundEnabled = !appState.soundEnabled;
+  const lbl = document.getElementById(`sound-label`);
+  if (lbl) lbl.textContent = appState.soundEnabled ? `เสียง: เปิด` : `เสียง: ปิด`;
+  updateAmbient();
+  saveState();
+}
+
+/* ============================================================================
+   4. THREE.JS 3D CARTOON REALISM ENGINE & 5 DISTINCT BIOMES
+   ============================================================================ */
+
+let scene, camera, renderer;
+let worldGroup, heroGroup, heroParts = {};
+let particlesSystem = null;
+let waterMesh = null;
+let enemies = [];
+let projectiles = [];
+let visualFx = [];
+let chests = [];
+let switches = [];
+let prismaticGate = null;
+let interactTarget = null;
+
+let cameraYaw = 0;
+let cameraPitch = 0.42;
+let cameraDist = 11.5;
+let isDraggingCam = false;
+let lastMouseX = 0, lastMouseY = 0;
+
+const keysPressed = {};
+const virtualKeys = { w: false, a: false, s: false, d: false };
+let attackCooldown = 0;
+let dashCooldown = 0;
+let shieldTimer = 0;
+let speedBoostTimer = 0;
+const spellCooldowns = [0, 0, 0, 0, 0];
+const SPELL_COSTS = [20, 22, 25, 16, 24];
+const SPELL_MAX_CD = [4.0, 5.5, 4.5, 5.0, 7.0];
+
+let stageBossDefeated = false;
+let stageChestsOpened = 0;
+let stageSwitchesActivated = 0;
+let stageGateUnlocked = false;
+let lastFrameTime = performance.now();
+let animFrameId = null;
+
+function initThreeEngine() {
+  const canvas = document.getElementById(`game-canvas`);
+  updateStageStripUI();
+  updateLorePanel(activeStages[appState.currentStageIdx]);
+  updateQuestHUD();
+  updateStatsHUD();
+
+  if (!canvas || typeof THREE === `undefined`) {
+    logBattle(`โหมด 3D กำลังทำงานในโหมดจำลอง UI (Three.js ไม่พร้อมใช้งาน)`);
+    return;
+  }
+
+  try {
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(56, canvas.clientWidth / Math.max(1, canvas.clientHeight), 0.1, 260);
+
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: `high-performance` });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    buildHeroModel();
+    scene.add(heroGroup);
+
+    setupCanvasControls(canvas);
+    window.addEventListener(`resize`, handleResize);
+    window.addEventListener(`keydown`, handleKeyDown);
+    window.addEventListener(`keyup`, handleKeyUp);
+
+    loadStage(appState.currentStageIdx);
+
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    lastFrameTime = performance.now();
+    animateLoop();
+  } catch (err) {
+    scene = null;
+    renderer = null;
+    logBattle(`WebGL 3D Engine ไม่พร้อมใช้งานบนอุปกรณ์นี้ (${err.message})`);
+  }
+}
+
+function handleResize() {
+  if (!renderer || !camera) return;
+  const frame = document.getElementById(`viewport-frame`);
+  if (!frame) return;
+  const w = frame.clientWidth;
+  const h = frame.clientHeight;
+  if (w > 0 && h > 0) {
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+}
+
+function setupCanvasControls(canvas) {
+  canvas.addEventListener(`mousedown`, function (e) {
+    isDraggingCam = true;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    canvas.focus();
+  });
+  window.addEventListener(`mousemove`, function (e) {
+    if (!isDraggingCam) return;
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    cameraYaw -= dx * 0.0065;
+    cameraPitch = Math.max(0.18, Math.min(1.05, cameraPitch + dy * 0.0045));
+  });
+  window.addEventListener(`mouseup`, function () {
+    isDraggingCam = false;
+  });
+  canvas.addEventListener(`wheel`, function (e) {
+    e.preventDefault();
+    cameraDist = Math.max(6.5, Math.min(19, cameraDist + e.deltaY * 0.008));
+  }, { passive: false });
+}
+
+// อ่านตามตำแหน่งปุ่ม เพื่อให้ WASD ใช้ได้แม้แป้นพิมพ์เป็นภาษาไทย
+function keyName(e) {
+  if (/^Key[A-Z]$/.test(e.code)) return e.code.slice(3).toLowerCase();
+  if (/^Digit[0-9]$/.test(e.code)) return e.code.slice(5);
+  return e.key.toLowerCase();
+}
+
+function handleKeyDown(e) {
+  if (currentMode !== `adventure`) return;
+  const modalOpen = document.getElementById(`quiz-modal`).classList.contains(`open`) ||
+                    document.getElementById(`codex-modal`).classList.contains(`open`);
+  if (modalOpen || registerOpen() || document.getElementById(`pin-dialog`).open) return;
+
+  const k = keyName(e);
+  keysPressed[k] = true;
+
+  if (k === ` `) {
+    e.preventDefault();
+    performPrimaryAttack();
+  } else if (k === `shift`) {
+    performDash();
+  } else if (k === `f`) {
+    triggerInteract();
+  } else if (k >= `1` && k <= `4`) {
+    selectWeapon(parseInt(k, 10) - 1);
+  } else if (k >= `5` && k <= `9`) {
+    castSpell(parseInt(k, 10) - 5);
+  }
+}
+
+function handleKeyUp(e) {
+  keysPressed[keyName(e)] = false;
+}
+
+function isGameFullscreen() {
+  const frame = document.getElementById(`viewport-frame`);
+  return document.fullscreenElement === frame || frame.classList.contains(`pseudo-fullscreen`);
+}
+
+// ย้ายหน้าต่างคำถาม/คู่มือเข้าไปในกรอบเกม ไม่เช่นนั้นจะมองไม่เห็นตอนเต็มจอ
+function syncFullscreen() {
+  const frame = document.getElementById(`viewport-frame`);
+  const full = isGameFullscreen();
+  [`quiz-modal`, `codex-modal`].forEach(function (id) {
+    (full ? frame : document.body).appendChild(document.getElementById(id));
+  });
+  document.getElementById(`btn-fullscreen`).textContent = full ? `✕ ออกจากเต็มจอ` : `⛶ เต็มจอ`;
+  Object.keys(keysPressed).forEach(function (k) { keysPressed[k] = false; });
+  setTimeout(handleResize, 100);
+  document.getElementById(`game-canvas`).focus();
+}
+
+function toggleGameFullscreen() {
+  const frame = document.getElementById(`viewport-frame`);
+  const fallback = function () {
+    frame.classList.add(`pseudo-fullscreen`);
+    syncFullscreen();
+  };
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else if (frame.classList.contains(`pseudo-fullscreen`)) {
+    frame.classList.remove(`pseudo-fullscreen`);
+    syncFullscreen();
+  } else if (frame.requestFullscreen) {
+    frame.requestFullscreen().catch(fallback);
+  } else {
+    fallback();
+  }
+}
+document.addEventListener(`fullscreenchange`, syncFullscreen);
+
+/* ลงทะเบียนผู้เล่นและแต่งตัวละคร */
+const PLAYERS_KEY = `aetheriaPlayers`;
+const DEFAULT_LOOK = { armor: `#2a4d7c`, cape: `#c24949`, skin: `#f4cfb0`, hat: `helm` };
+
+function playerLook() {
+  return Object.assign({}, DEFAULT_LOOK, appState.look);
+}
+
+function playerId(p) {
+  return `${Number(p.no)}|${p.name.trim().replace(/\s+/g, ` `)}`;
+}
+
+let sessionPlayers = {}; // สำรองไว้กรณีเบราว์เซอร์ไม่ให้บันทึก
+
+function readPlayers() {
+  let stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(PLAYERS_KEY)) || {};
+  } catch (err) {}
+  const all = {};
+  // จัดคีย์ใหม่ให้ข้อมูลที่บันทึกไว้ก่อนหน้านี้ใช้ได้ด้วย
+  [stored, sessionPlayers].forEach(function (src) {
+    Object.keys(src).forEach(function (k) {
+      const v = src[k];
+      if (v && v.player) all[playerId(v.player)] = v;
+    });
+  });
+  return all;
+}
+
+let authMode = `login`;
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const login = mode === `login`;
+  document.getElementById(`register-dialog`).classList.toggle(`login`, login);
+  document.getElementById(`reg-title`).textContent = login ? `เข้าสู่ระบบ` : `ลงทะเบียนนักผจญภัย`;
+  document.getElementById(`reg-room`).required = !login;
+  document.getElementById(`reg-submit`).textContent = login ? `เข้าสู่ระบบ` : `ลงทะเบียนและเข้าเกม`;
+  document.getElementById(`reg-toggle`).textContent = login ? `เข้าครั้งแรก? ลงทะเบียน` : `มีบัญชีแล้ว? เข้าสู่ระบบ`;
+  document.getElementById(`reg-error`).textContent = ``;
+}
+
+function formLook() {
+  const look = {};
+  Object.keys(DEFAULT_LOOK).forEach(function (k) {
+    look[k] = document.querySelector(`#register-dialog input[name="${k}"]:checked`).value;
+  });
+  return look;
+}
+
+function drawPreview() {
+  const l = formLook();
+  const hats = {
+    helm: `<path d="M38 46a22 22 0 0 1 44 0z" fill="${l.armor}"/><path d="M55 25l5-18 5 18z" fill="#dfaa5b"/>`,
+    wizard: `<path d="M34 42L60 2l26 40z" fill="${l.cape}"/>`,
+    crown: `<path d="M40 36V14l10 11 10-15 10 15 10-11v22z" fill="#dfaa5b"/>`,
+    hair: `<path d="M39 46c-2-30 44-30 42 0-8-14-30-14-42 0z" fill="#1e293b"/>`
+  };
+  document.getElementById(`reg-preview`).innerHTML =
+    `<path d="M38 66h44l14 82H24z" fill="${l.cape}"/>` +
+    `<rect x="44" y="112" width="13" height="50" rx="6" fill="#1e293b"/><rect x="63" y="112" width="13" height="50" rx="6" fill="#1e293b"/>` +
+    `<rect x="26" y="70" width="12" height="46" rx="6" fill="${l.armor}"/><rect x="82" y="70" width="12" height="46" rx="6" fill="${l.armor}"/>` +
+    `<rect x="39" y="66" width="42" height="52" rx="10" fill="${l.armor}"/><rect x="48" y="76" width="24" height="22" rx="4" fill="#dfaa5b"/>` +
+    `<circle cx="60" cy="46" r="21" fill="${l.skin}"/>` +
+    `<circle cx="52" cy="50" r="3" fill="#0a101d"/><circle cx="68" cy="50" r="3" fill="#0a101d"/>` +
+    hats[l.hat];
+}
+
+function registerOpen() {
+  return document.getElementById(`register-dialog`).open;
+}
+
+function openRegister() {
+  const dialog = document.getElementById(`register-dialog`);
+  if (isGameFullscreen()) toggleGameFullscreen();
+  dialog.querySelector(`form`).reset();
+  setAuthMode(`login`);
+  drawPreview();
+  dialog.onchange = drawPreview;
+  if (!dialog.open) dialog.showModal();
+}
+
+function submitRegister(e) {
+  e.preventDefault();
+  const player = {
+    name: document.getElementById(`reg-name`).value.trim().replace(/\s+/g, ` `),
+    room: document.getElementById(`reg-room`).value.trim(),
+    no: document.getElementById(`reg-no`).value
+  };
+  const error = document.getElementById(`reg-error`);
+  const saved = readPlayers()[playerId(player)];
+
+  if (authMode === `login` && !saved) {
+    error.textContent = `ไม่พบบัญชีนี้ ตรวจชื่อและเลขที่อีกครั้ง หรือกด “ลงทะเบียน” ถ้าเข้าครั้งแรก`;
+    return;
+  }
+  if (authMode === `register` && saved) {
+    error.textContent = `มีบัญชีชื่อและเลขที่นี้แล้ว กรุณาเข้าสู่ระบบ`;
+    return;
+  }
+
+  // โหลดข้อมูลของผู้เล่นคนนี้เท่านั้น (ค่าเสียงและด่านครูสร้างใช้ร่วมกันทั้งเครื่อง)
+  const shared = { volume: appState.volume, soundEnabled: appState.soundEnabled, customStage: appState.customStage };
+  const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  if (saved) {
+    appState = Object.assign(fresh, JSON.parse(JSON.stringify(saved)), shared);
+  } else {
+    appState = Object.assign(fresh, shared, { player: player, look: formLook() });
+  }
+  rebuildStageList();
+  if (appState.currentStageIdx >= activeStages.length || !isStageUnlocked(appState.currentStageIdx)) {
+    appState.currentStageIdx = frontierStage();
+  }
+  document.getElementById(`register-dialog`).close();
+
+  if (scene && heroGroup) {
+    scene.remove(heroGroup);
+    buildHeroModel();
+    scene.add(heroGroup);
+  }
+  switchMode(`adventure`);
+  loadStage(appState.currentStageIdx);
+  showToast(`ยินดีต้อนรับ ${appState.player.name}`);
+}
+
+function setVirtualKey(k, down) {
+  virtualKeys[k] = down;
+}
+
+/* Stylized 3D Cartoon Realism Hero Mesh */
+function buildHeroModel() {
+  heroGroup = new THREE.Group();
+
+  const armorMat = new THREE.MeshStandardMaterial({ color: playerLook().armor, roughness: 0.4, metalness: 0.25 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xdfaa5b, roughness: 0.3, metalness: 0.65 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: playerLook().skin, roughness: 0.65 });
+  const capeMat = new THREE.MeshStandardMaterial({ color: playerLook().cape, roughness: 0.7, side: THREE.DoubleSide });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+
+  // Torso
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.35, 1.05, 10), armorMat);
+  torso.position.y = 1.2;
+  torso.castShadow = true;
+  heroGroup.add(torso);
+
+  // Brass chest emblem
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.42, 0.56), brassMat);
+  plate.position.set(0, 1.32, 0.04);
+  plate.castShadow = true;
+  heroGroup.add(plate);
+
+  // Head
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 12), skinMat);
+  head.position.y = 2.02;
+  head.castShadow = true;
+  heroGroup.add(head);
+
+  // เครื่องสวมหัวตามที่เลือก
+  const hat = playerLook().hat;
+  const dome = function (mat) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.39, 14, 10, 0, Math.PI * 2, 0, Math.PI * (hat === `hair` ? 0.45 : 0.62)), mat);
+    m.position.y = 2.05;
+    m.castShadow = true;
+    heroGroup.add(m);
+  };
+  const cone = function (r, h, y, mat, sides) {
+    const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, sides), mat);
+    m.position.set(0, y, -0.03);
+    heroGroup.add(m);
+  };
+  if (hat === `wizard`) {
+    cone(0.45, 0.85, 2.65, capeMat, 12);
+  } else if (hat === `crown`) {
+    dome(darkMat);
+    for (let i = 0; i < 6; i++) {
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.28, 4), brassMat);
+      tip.position.set(Math.sin(i * Math.PI / 3) * 0.26, 2.45, Math.cos(i * Math.PI / 3) * 0.26);
+      heroGroup.add(tip);
+    }
+  } else if (hat === `hair`) {
+    dome(darkMat);
+  } else {
+    dome(armorMat);
+    cone(0.11, 0.42, 2.48, brassMat, 6);
+  }
+
+  // Glowing Eyes
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x7cc4e8 });
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
+  eyeL.position.set(-0.12, 2.0, 0.32);
+  const eyeR = eyeL.clone();
+  eyeR.position.x = 0.12;
+  heroGroup.add(eyeL, eyeR);
+
+  // Cape
+  const cape = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.15, 2, 4), capeMat);
+  cape.position.set(0, 1.1, -0.36);
+  cape.rotation.x = 0.18;
+  cape.castShadow = true;
+  heroGroup.add(cape);
+  heroParts.cape = cape;
+
+  // Arms
+  const armGeo = new THREE.CapsuleGeometry(0.11, 0.48, 4, 8);
+  const armL = new THREE.Group();
+  armL.position.set(-0.52, 1.55, 0);
+  const armLMesh = new THREE.Mesh(armGeo, armorMat);
+  armLMesh.position.y = -0.25;
+  armLMesh.castShadow = true;
+  armL.add(armLMesh);
+
+  const armR = new THREE.Group();
+  armR.position.set(0.52, 1.55, 0);
+  const armRMesh = new THREE.Mesh(armGeo, armorMat);
+  armRMesh.position.y = -0.25;
+  armRMesh.castShadow = true;
+  armR.add(armRMesh);
+
+  // Weapon mount on Right Hand
+  const weaponGroup = new THREE.Group();
+  weaponGroup.position.set(0, -0.52, 0.15);
+  armR.add(weaponGroup);
+
+  // Shield mount on Left Hand
+  const shieldMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.45, 0.4, 0.1, 8),
+    brassMat
+  );
+  shieldMesh.rotation.x = Math.PI / 2;
+  shieldMesh.position.set(-0.1, -0.38, 0.25);
+  shieldMesh.visible = false;
+  armL.add(shieldMesh);
+
+  heroGroup.add(armL, armR);
+  heroParts.armL = armL;
+  heroParts.armR = armR;
+  heroParts.weaponGroup = weaponGroup;
+  heroParts.shieldHand = shieldMesh;
+
+  // Legs
+  const legGeo = new THREE.CapsuleGeometry(0.13, 0.45, 4, 8);
+  const legL = new THREE.Group();
+  legL.position.set(-0.2, 0.72, 0);
+  const legLMesh = new THREE.Mesh(legGeo, darkMat);
+  legLMesh.position.y = -0.32;
+  legLMesh.castShadow = true;
+  legL.add(legLMesh);
+
+  const legR = new THREE.Group();
+  legR.position.set(0.2, 0.72, 0);
+  const legRMesh = new THREE.Mesh(legGeo, darkMat);
+  legRMesh.position.y = -0.32;
+  legRMesh.castShadow = true;
+  legR.add(legRMesh);
+
+  heroGroup.add(legL, legR);
+  heroParts.legL = legL;
+  heroParts.legR = legR;
+
+  // Shield Aura Dome
+  const auraDome = new THREE.Mesh(
+    new THREE.SphereGeometry(1.45, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0x7cc4e8, wireframe: true, transparent: true, opacity: 0.45 })
+  );
+  auraDome.position.y = 1.25;
+  auraDome.visible = false;
+  heroGroup.add(auraDome);
+  heroParts.auraDome = auraDome;
+
+  updateEquippedWeaponMesh();
+}
+
+function updateEquippedWeaponMesh() {
+  if (!heroParts.weaponGroup) return;
+  while (heroParts.weaponGroup.children.length > 0) {
+    heroParts.weaponGroup.remove(heroParts.weaponGroup.children[0]);
+  }
+  const wIdx = appState.hero.weaponIdx;
+  if (wIdx < 0) {
+    if (heroParts.shieldHand) heroParts.shieldHand.visible = false;
+    return;
+  }
+  const brass = new THREE.MeshStandardMaterial({ color: 0xdfaa5b, metalness: 0.6, roughness: 0.3 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.7, roughness: 0.25 });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x7c4a26, roughness: 0.75 });
+  const crystal = new THREE.MeshStandardMaterial({ color: 0x7cc4e8, emissive: 0x38bdf8, emissiveIntensity: 0.8 });
+
+  if (heroParts.shieldHand) {
+    heroParts.shieldHand.visible = (wIdx === 3);
+  }
+
+  if (wIdx === 0) {
+    // Sword
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.35, 0.04), steel);
+    blade.position.set(0, 0.55, 0.25);
+    blade.rotation.x = 0.75;
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 0.1), brass);
+    guard.position.set(0, 0.08, 0.05);
+    guard.rotation.x = 0.75;
+    heroParts.weaponGroup.add(blade, guard);
+  } else if (wIdx === 1) {
+    // Bow
+    const bowArc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 6, 14, Math.PI), wood);
+    bowArc.rotation.z = -Math.PI / 2;
+    bowArc.position.set(0, 0.15, 0.25);
+    heroParts.weaponGroup.add(bowArc);
+  } else if (wIdx === 2) {
+    // Arcane Staff
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 1.85, 8), wood);
+    pole.position.set(0, 0.45, 0.15);
+    pole.rotation.x = 0.35;
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), crystal);
+    orb.position.set(0, 1.35, 0.48);
+    heroParts.weaponGroup.add(pole, orb);
+  } else {
+    // Shield + Mace
+    const maceStick = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.85, 8), wood);
+    maceStick.position.set(0, 0.3, 0.15);
+    maceStick.rotation.x = 0.65;
+    const maceHead = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), brass);
+    maceHead.position.set(0, 0.65, 0.45);
+    heroParts.weaponGroup.add(maceStick, maceHead);
+  }
+}
+
+/* Terrain height per biome */
+function getTerrainHeight(x, z, biomeType) {
+  if (biomeType === `emerald`) {
+    return Math.sin(x * 0.08) * Math.cos(z * 0.08) * 1.1;
+  } else if (biomeType === `enchanted`) {
+    return Math.sin(x * 0.11 + 1) * Math.sin(z * 0.09) * 1.4;
+  } else if (biomeType === `frost`) {
+    return Math.cos(x * 0.09) * Math.sin(z * 0.09) * 2.1 + (Math.hypot(x, z) > 38 ? 2.5 : 0);
+  } else if (biomeType === `desert`) {
+    const dist = Math.hypot(x, z);
+    const flatCourtyard = dist < 18 ? 0.15 : 1;
+    return Math.sin(x * 0.1 + z * 0.05) * 1.5 * flatCourtyard;
+  } else {
+    return (Math.sin(x * 0.14) * Math.cos(z * 0.14)) * 0.45;
+  }
+}
+
+function clearWorld() {
+  if (!worldGroup) return;
+  while (worldGroup.children.length > 0) {
+    worldGroup.remove(worldGroup.children[0]);
+  }
+  enemies = [];
+  projectiles = [];
+  visualFx = [];
+  chests = [];
+  switches = [];
+  prismaticGate = null;
+  particlesSystem = null;
+  waterMesh = null;
+  const layer = document.getElementById(`floating-combat-layer`);
+  if (layer) layer.innerHTML = ``;
+}
+
+// เล่นได้เฉพาะด่านล่าสุดที่ยังไม่ผ่าน ผ่านแล้วย้อนกลับไม่ได้ (ด่านครูสร้างเปิดได้เสมอ)
+function frontierStage() {
+  let last = 0;
+  for (let i = 0; i < activeStages.length; i++) {
+    if (activeStages[i].id === 99) continue;
+    last = i;
+    if (appState.clearedStages.indexOf(activeStages[i].id) === -1) return i;
+  }
+  return last;
+}
+
+function isStageUnlocked(idx) {
+  return activeStages[idx].id === 99 || idx === frontierStage();
+}
+
+/* อุปกรณ์และมานาที่สุ่มดรอปในแผนที่ */
+const WEAPON_NAMES = [`ดาบ`, `ธนู`, `คทา`, `โล่`];
+const WEAPON_ICONS = [`⚔️`, `🏹`, `🪄`, `🛡️`];
+const MAX_USES = 5;
+const MANA_PER_ORB = 5;
+const HERO_DAMAGE = 5;
+let weaponUses = [0, 0, 0, 0];
+let pickups = [];
+let dropTimer = 0;
+let orbTimer = 0;
+
+function updateWeaponHUD() {
+  for (let i = 0; i < 4; i++) {
+    const slot = document.getElementById(`wslot-${i}`);
+    document.getElementById(`wuse-${i}`).textContent = `${weaponUses[i]}/${MAX_USES}`;
+    slot.style.opacity = weaponUses[i] > 0 ? `1` : `0.4`;
+    slot.classList.toggle(`active`, i === appState.hero.weaponIdx);
+  }
+}
+
+function useWeapon(idx) {
+  weaponUses[idx]--;
+  if (weaponUses[idx] <= 0) {
+    showToast(`${WEAPON_NAMES[idx]}ใช้ครบ ${MAX_USES} ครั้งและหายไปแล้ว`);
+    selectWeapon(weaponUses.findIndex(function (n) { return n > 0; }));
+  }
+  updateWeaponHUD();
+}
+
+// weapon = 0-3, มานา = -1
+function spawnPickup(weapon, x, z) {
+  if (x === undefined) {
+    x = Math.random() * 44 - 22;
+    z = Math.random() * 46 - 26;
+  }
+  const biome = activeStages[appState.currentStageIdx].biomeType;
+  let mesh;
+  if (weapon < 0) {
+    mesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.45),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+  } else {
+    const c = document.createElement(`canvas`);
+    c.width = c.height = 128;
+    const ctx = c.getContext(`2d`);
+    ctx.fillStyle = `rgba(245, 220, 176, 0.9)`;
+    ctx.beginPath();
+    ctx.arc(64, 64, 60, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = `72px sans-serif`;
+    ctx.textAlign = `center`;
+    ctx.textBaseline = `middle`;
+    ctx.fillStyle = `#0a101d`;
+    ctx.fillText(WEAPON_ICONS[weapon], 64, 70);
+    mesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
+    mesh.scale.setScalar(1.5);
+  }
+  mesh.position.set(x, getTerrainHeight(x, z, biome) + 1.2, z);
+  worldGroup.add(mesh);
+  pickups.push({ mesh: mesh, weapon: weapon, baseY: mesh.position.y });
+}
+
+function resetPickups() {
+  pickups = [];
+  dropTimer = 0;
+  orbTimer = 0;
+  spawnPickup(0, 0, 19); // ดาบเล่มแรกใกล้จุดเริ่มต้น
+  [1, 2, 3].forEach(function (w) { spawnPickup(w); });
+  for (let i = 0; i < 10; i++) spawnPickup(-1);
+}
+
+function updatePickups(dt, t) {
+  dropTimer += dt;
+  orbTimer += dt;
+  if (dropTimer >= 6) {
+    dropTimer = 0;
+    if (pickups.filter(function (p) { return p.weapon >= 0; }).length < 5) {
+      spawnPickup(Math.floor(Math.random() * 4));
+    }
+  }
+  if (orbTimer >= 2) {
+    orbTimer = 0;
+    if (pickups.filter(function (p) { return p.weapon < 0; }).length < 12) spawnPickup(-1);
+  }
+
+  for (let i = pickups.length - 1; i >= 0; i--) {
+    const p = pickups[i];
+    p.mesh.position.y = p.baseY + Math.sin(t * 3 + i) * 0.18;
+    if (p.weapon < 0) p.mesh.rotation.y += 2 * dt;
+    if (Math.hypot(p.mesh.position.x - heroGroup.position.x, p.mesh.position.z - heroGroup.position.z) > 1.8) continue;
+
+    if (p.weapon < 0) {
+      if (appState.hero.mana >= appState.hero.maxMana) continue; // มานาเต็ม เก็บไว้ก่อน
+      appState.hero.mana = Math.min(appState.hero.maxMana, appState.hero.mana + MANA_PER_ORB);
+      showToast(`เก็บมานา +${MANA_PER_ORB}`);
+      updateStatsHUD();
+    } else {
+      weaponUses[p.weapon] = MAX_USES;
+      if (appState.hero.weaponIdx < 0) selectWeapon(p.weapon);
+      updateWeaponHUD();
+      showToast(`ได้${WEAPON_NAMES[p.weapon]} ใช้ได้ ${MAX_USES} ครั้ง`);
+    }
+    playSfx(`chime`);
+    worldGroup.remove(p.mesh);
+    pickups.splice(i, 1);
+  }
+}
+
+/* ความเสียหายของมอนสเตอร์ และสกิลบอส */
+const MOB_DAMAGE = [10, 30, 40, 50, 60]; // บอสแรง 2 เท่าของมอนสเตอร์ด่านนั้น
+// ด่านที่ N บอสใช้ได้ N สกิลแรก สลับกันไป
+const BOSS_SKILLS = [
+  { name: `กระแทกปฐพี`, color: 0xe07a5f, radius: 6, at: `boss` },
+  { name: `ลูกไฟวิญญาณ`, color: 0xf97316, radius: 1.2, shots: [0] },
+  { name: `เสาน้ำแข็ง`, color: 0x7cc4e8, radius: 3.5, at: `hero` },
+  { name: `พุ่งทะยาน`, color: 0xfacc15, radius: 4, at: `hero`, charge: true },
+  { name: `พายุเงา 5 ทิศ`, color: 0xc084fc, radius: 1.2, shots: [-0.7, -0.35, 0, 0.35, 0.7] }
+];
+let bossHazards = [];
+let bossSkillTimer = 3;
+let bossSkillTurn = 0;
+
+function stageTier() {
+  return Math.min(appState.currentStageIdx, 4);
+}
+
+function bossDamage() {
+  return MOB_DAMAGE[stageTier()] * 2;
+}
+
+function bossMissing() {
+  const stage = activeStages[appState.currentStageIdx];
+  const list = [];
+  const mobs = enemies.filter(function (e) { return e.alive && !e.isBoss; }).length;
+  if (stageChestsOpened < 3) list.push(`เปิดหีบอีก ${3 - stageChestsOpened}`);
+  if (stage.hasSwitches && stageSwitchesActivated < 3) list.push(`เปิดสวิตช์อีก ${3 - stageSwitchesActivated}`);
+  if (mobs > 0) list.push(`ปราบมอนสเตอร์อีก ${mobs}`);
+  return list.join(` · `);
+}
+
+function bossReady() {
+  return bossMissing() === ``;
+}
+
+function hurtHero(dmg) {
+  if (registerOpen()) return;
+  const blocked = shieldTimer > 0;
+  if (blocked) dmg = Math.max(1, Math.round(dmg * 0.25));
+  appState.hero.hp = Math.max(0, appState.hero.hp - dmg);
+  spawnFloatingText(heroGroup.position, blocked ? `-${dmg} 🛡️ ป้องกัน!` : `-${dmg}`, `var(--hp-color)`);
+  if (appState.hero.hp <= 0) {
+    const biome = activeStages[appState.currentStageIdx].biomeType;
+    appState.hero.hp = appState.hero.maxHp;
+    heroGroup.position.set(0, getTerrainHeight(0, 24, biome), 24);
+    bossHazards.forEach(function (h) { worldGroup.remove(h.mesh); });
+    bossHazards = [];
+    showToast(`พลังชีวิตหมด! ฟื้นคืนพลังที่จุดเริ่มต้นด่าน`);
+    logBattle(`ฟื้นคืนชีพที่จุดปลอดภัยประจำด่าน`);
+  }
+  updateStatsHUD();
+}
+
+function castBossSkill(boss) {
+  const skill = BOSS_SKILLS[bossSkillTurn++ % (stageTier() + 1)];
+  showToast(`👑 ${boss.name} ใช้ ${skill.name}!`);
+  playSfx(`spell`);
+  if (skill.shots) {
+    const aim = Math.atan2(heroGroup.position.x - boss.mesh.position.x, heroGroup.position.z - boss.mesh.position.z);
+    skill.shots.forEach(function (off) {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 10), new THREE.MeshBasicMaterial({ color: skill.color }));
+      mesh.position.copy(boss.mesh.position);
+      mesh.position.y += 1.3;
+      worldGroup.add(mesh);
+      bossHazards.push({ mesh: mesh, skill: skill, life: 2.2, vx: Math.sin(aim + off) * 12, vz: Math.cos(aim + off) * 12 });
+    });
+  } else {
+    // วงเตือนก่อนโจมตี 1.2 วินาที ให้ผู้เล่นหลบทัน
+    const target = skill.at === `boss` ? boss.mesh.position : heroGroup.position;
+    const mesh = new THREE.Mesh(
+      new THREE.CircleGeometry(skill.radius, 32),
+      new THREE.MeshBasicMaterial({ color: skill.color, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(target.x, target.y + 0.4, target.z);
+    worldGroup.add(mesh);
+    bossHazards.push({ mesh: mesh, skill: skill, life: 1.2, boss: boss });
+  }
+}
+
+function updateBossSkills(dt) {
+  const boss = enemies.find(function (e) { return e.alive && e.isBoss; });
+  if (boss && boss.barEl) {
+    boss.barEl.querySelector(`.entity-name`).textContent = `${bossReady() ? `👑` : `🔒`} ${boss.name}`;
+  }
+  if (boss && bossReady() && boss.freezeTimer <= 0 && boss.mesh.position.distanceTo(heroGroup.position) < 18) {
+    bossSkillTimer -= dt;
+    if (bossSkillTimer <= 0) {
+      bossSkillTimer = 3.5;
+      castBossSkill(boss);
+    }
+  }
+
+  for (let i = bossHazards.length - 1; i >= 0; i--) {
+    const h = bossHazards[i];
+    if (!h) continue; // ถูกล้างตอนฟื้นคืนชีพ
+    h.life -= dt;
+    const dist = function () {
+      return Math.hypot(h.mesh.position.x - heroGroup.position.x, h.mesh.position.z - heroGroup.position.z);
+    };
+    let done = !boss || h.life <= 0;
+    let hit = false;
+    if (h.skill.shots) {
+      h.mesh.position.x += h.vx * dt;
+      h.mesh.position.z += h.vz * dt;
+      hit = dist() < h.skill.radius;
+    } else if (boss && h.life <= 0) {
+      if (h.skill.charge) {
+        boss.mesh.position.x = h.mesh.position.x;
+        boss.mesh.position.z = h.mesh.position.z;
+      }
+      spawnSlashRing(h.mesh.position, h.skill.radius, h.skill.color);
+      hit = dist() <= h.skill.radius;
+    }
+    if (done || hit) {
+      worldGroup.remove(h.mesh);
+      bossHazards.splice(i, 1);
+    }
+    if (boss && hit) hurtHero(bossDamage());
+  }
+}
+
+function loadStage(idx) {
+  if (idx < 0 || idx >= activeStages.length) idx = 0;
+  if (!isStageUnlocked(idx)) {
+    showToast(idx < frontierStage() ? `ผ่านด่านนี้แล้ว ย้อนกลับไม่ได้` : `ด่านนี้ยังล็อกอยู่ ต้องผ่านด่านก่อนหน้าก่อน`);
+    return;
+  }
+  appState.currentStageIdx = idx;
+  const stage = activeStages[idx];
+  const biome = stage.biomeType;
+
+  stageBossDefeated = false;
+  stageChestsOpened = 0;
+  stageSwitchesActivated = 0;
+  stageGateUnlocked = false;
+  interactTarget = null;
+  if (audioCtx) updateAmbient();
+  bossHazards = [];
+  bossSkillTimer = 3;
+  bossSkillTurn = 0;
+  weaponUses = [0, 0, 0, 0];
+  appState.hero.weaponIdx = -1;
+  appState.hero.mana = 0;
+  updateWeaponHUD();
+
+  // Refresh UI immediately even if 3D context is unavailable
+  updateStageStripUI();
+  updateLorePanel(stage);
+  updateQuestHUD();
+  updateStatsHUD();
+  showToast(`เข้าสู่อาณาจักร: ${stage.name} (${stage.thName})`);
+  logBattle(`เดินทางมาถึง ${stage.thName} — ${stage.theme}`);
+  saveState();
+
+  if (typeof THREE === `undefined` || !scene || !worldGroup || !heroGroup) {
+    return;
+  }
+
+  clearWorld();
+
+  // Sky & Atmospheric Fog
+  scene.background = new THREE.Color(stage.skyColor);
+  scene.fog = new THREE.FogExp2(stage.fogColor, stage.fogDensity);
+
+  // Lighting
+  const hemi = new THREE.HemisphereLight(stage.sunColor, stage.groundColor, 0.72);
+  worldGroup.add(hemi);
+
+  const sun = new THREE.DirectionalLight(stage.sunColor, stage.sunIntensity);
+  sun.position.set(28, 42, 24);
+  sun.castShadow = true;
+  sun.shadow.mapSize.width = 1024;
+  sun.shadow.mapSize.height = 1024;
+  sun.shadow.camera.near = 2;
+  sun.shadow.camera.far = 120;
+  const d = 46;
+  sun.shadow.camera.left = -d;
+  sun.shadow.camera.right = d;
+  sun.shadow.camera.top = d;
+  sun.shadow.camera.bottom = -d;
+  worldGroup.add(sun);
+
+  // Terrain Mesh
+  const geo = new THREE.PlaneGeometry(115, 115, 56, 56);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  const colors = [];
+  const baseCol = new THREE.Color(stage.groundColor);
+
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i);
+    const vz = pos.getZ(i);
+    const vy = getTerrainHeight(vx, vz, biome);
+    pos.setY(i, vy);
+
+    const c = baseCol.clone();
+    const n = (Math.sin(vx * 0.25) + Math.cos(vz * 0.25)) * 0.06;
+    c.offsetHSL(0, 0, n);
+    // Cobblestone / Sacred path along Z axis
+    if (Math.abs(vx) < 3.2 && vz < 30 && vz > -32) {
+      if (biome === `emerald`) c.setHex(0xb89c6e);
+      else if (biome === `enchanted`) c.setHex(0x2d3561);
+      else if (biome === `frost`) c.setHex(0x95c2d9);
+      else if (biome === `desert`) c.setHex(0xc9934b);
+      else c.setHex(0x2c2042);
+    }
+    colors.push(c.r, c.g, c.b);
+  }
+  geo.setAttribute(`color`, new THREE.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+
+  const terrainMat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: biome === `frost` ? 0.55 : 0.88,
+    metalness: biome === `shadow` ? 0.2 : 0.04
+  });
+  const terrain = new THREE.Mesh(geo, terrainMat);
+  terrain.receiveShadow = true;
+  worldGroup.add(terrain);
+
+  // Populate Biome-Specific 3D Props & Atmosphere
+  buildBiomeProps(biome, stage);
+
+  // Place 3 Quiz Chests
+  const chestCoords = [
+    { x: -16, z: 6 },
+    { x: 17, z: -4 },
+    { x: -14, z: -18 }
+  ];
+  chestCoords.forEach(function (pt, cIdx) {
+    spawnQuizChest(pt.x, pt.z, biome, stage.questions[cIdx % stage.questions.length], cIdx);
+  });
+
+  // Place 3 Ancient Switches in Sunken Kingdom (Stage 4)
+  if (stage.hasSwitches) {
+    const swCoords = [
+      { x: -18, z: -10 },
+      { x: 0, z: -16 },
+      { x: 18, z: -10 }
+    ];
+    swCoords.forEach(function (pt, sIdx) {
+      spawnAncientSwitch(pt.x, pt.z, biome, sIdx);
+    });
+  }
+
+  // Place Prismatic Gate at North End (0, -34)
+  spawnPrismaticGate(0, -34, biome, stage.gateQuestion);
+
+  // Spawn 4 Regular Monsters + 1 Stage Boss
+  const mobCoords = [
+    { x: -9, z: 8 },
+    { x: 10, z: 3 },
+    { x: -11, z: -12 },
+    { x: 12, z: -16 }
+  ];
+  mobCoords.forEach(function (pt) {
+    spawnEnemy(pt.x, pt.z, biome, stage.enemyName, false, stage.difficulty || `normal`);
+  });
+  spawnEnemy(0, -25, biome, stage.bossName, true, stage.difficulty || `normal`);
+
+  // Reset Hero Position at South Entrance
+  heroGroup.position.set(0, getTerrainHeight(0, 24, biome), 24);
+  heroGroup.rotation.y = Math.PI;
+  cameraYaw = 0;
+  updateEquippedWeaponMesh();
+  resetPickups();
+  updateQuestHUD();
+}
+
+function buildBiomeProps(biome, stage) {
+  if (biome === `emerald`) {
+    // Fantasy Wooden Cottages
+    const housePts = [{ x: -19, z: 16, r: 0.4 }, { x: 19, z: 15, r: -0.5 }, { x: -23, z: -6, r: 0.9 }];
+    housePts.forEach(function (p) {
+      const y = getTerrainHeight(p.x, p.z, biome);
+      const house = new THREE.Group();
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.0, 3.8), new THREE.MeshStandardMaterial({ color: 0xf4e4c1, roughness: 0.85 }));
+      wall.position.y = 1.5;
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(3.5, 2.4, 4), new THREE.MeshStandardMaterial({ color: 0xc2543d, roughness: 0.7 }));
+      roof.position.y = 4.1;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.12), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+      win.position.set(0, 1.6, 1.91);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.7, 0.15), new THREE.MeshStandardMaterial({ color: 0x6b4423 }));
+      door.position.set(1.1, 0.85, 1.9);
+      house.add(wall, roof, win, door);
+      house.position.set(p.x, y, p.z);
+      house.rotation.y = p.r;
+      worldGroup.add(house);
+    });
+
+    // Waterfall & Cliff + Pond (NE)
+    const cliff = new THREE.Mesh(new THREE.DodecahedronGeometry(6.5, 1), new THREE.MeshStandardMaterial({ color: 0x5c6b73, roughness: 0.9 }));
+    cliff.scale.set(1.4, 1.9, 1.1);
+    cliff.position.set(27, 4.5, -24);
+    cliff.castShadow = true;
+    worldGroup.add(cliff);
+
+    waterMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(3.6, 11.5, 0.6),
+      new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 0.35, transparent: true, opacity: 0.82 })
+    );
+    waterMesh.position.set(23.5, 4.2, -21);
+    waterMesh.rotation.y = -0.5;
+    worldGroup.add(waterMesh);
+
+    const pond = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.2, 7.2, 0.2, 20),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.84 })
+    );
+    pond.position.set(21, 0.08, -17);
+    worldGroup.add(pond);
+
+    // Lush Trees
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2;
+      const r = 27 + (i % 3) * 6;
+      const tx = Math.cos(a) * r;
+      const tz = Math.sin(a) * r;
+      if (Math.abs(tx) < 6 && tz < -25) continue;
+      spawnTree(tx, tz, biome, 0x2d7a47, 0x6b4423);
+    }
+    spawnAmbientParticles(0xffe082, 240, `drift`);
+  } else if (biome === `enchanted`) {
+    // Glowing Violet/Cyan Point Lights
+    const lightPts = [[-18, 10, 0x38bdf8], [18, -6, 0xc084fc], [-14, -20, 0x38bdf8], [14, 18, 0xe879f9]];
+    lightPts.forEach(function (lp) {
+      const pl = new THREE.PointLight(lp[2], 2.2, 24);
+      pl.position.set(lp[0], 4.5, lp[1]);
+      worldGroup.add(pl);
+    });
+
+    // Giant Bioluminescent Mushrooms & Twisted Glowing Trees
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * Math.PI * 2;
+      const r = 16 + (i % 4) * 6;
+      const mx = Math.cos(a) * r;
+      const mz = Math.sin(a) * r;
+      if (Math.abs(mx) < 5) continue;
+      const my = getTerrainHeight(mx, mz, biome);
+
+      if (i % 2 === 0) {
+        const mush = new THREE.Group();
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.45, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+        stalk.position.y = 1.6;
+        const capCol = i % 4 === 0 ? 0x38bdf8 : 0xc084fc;
+        const cap = new THREE.Mesh(
+          new THREE.SphereGeometry(1.7, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
+          new THREE.MeshStandardMaterial({ color: capCol, emissive: capCol, emissiveIntensity: 0.55, roughness: 0.4 })
+        );
+        cap.position.y = 2.9;
+        cap.castShadow = true;
+        mush.add(stalk, cap);
+        mush.position.set(mx, my, mz);
+        worldGroup.add(mush);
+      } else {
+        spawnTree(mx, mz, biome, 0x4c1d95, 0x1e1b4b, 0x7c3aed);
+      }
+    }
+    spawnAmbientParticles(0x7dd3fc, 360, `firefly`);
+  } else if (biome === `frost`) {
+    // Snow-capped Alpine Peaks + Translucent Ice Crystal Clusters
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      const r = 34 + (i % 2) * 7;
+      const px = Math.cos(a) * r;
+      const pz = Math.sin(a) * r;
+      if (Math.abs(px) < 6 && pz < -26) continue;
+      const peak = new THREE.Mesh(
+        new THREE.ConeGeometry(7.5, 18 + (i % 4) * 4, 6),
+        new THREE.MeshStandardMaterial({ color: 0xcde7f5, roughness: 0.65 })
+      );
+      peak.position.set(px, 6.5, pz);
+      peak.castShadow = true;
+      worldGroup.add(peak);
+    }
+
+    const iceMat = new THREE.MeshStandardMaterial({
+      color: 0x7dd3fc,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 0.42,
+      roughness: 0.12,
+      metalness: 0.2,
+      transparent: true,
+      opacity: 0.85
+    });
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + 0.2;
+      const r = 13 + (i % 3) * 6;
+      const cx = Math.cos(a) * r;
+      const cz = Math.sin(a) * r;
+      if (Math.abs(cx) < 4.5) continue;
+      const cy = getTerrainHeight(cx, cz, biome);
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.4 + (i % 3) * 0.45, 0), iceMat);
+      crystal.scale.set(0.75, 2.2, 0.75);
+      crystal.position.set(cx, cy + 1.4, cz);
+      crystal.rotation.set((i % 3 - 1) * 0.18, i, 0.12);
+      crystal.castShadow = true;
+      worldGroup.add(crystal);
+    }
+    spawnAmbientParticles(0xffffff, 580, `snow`);
+  } else if (biome === `desert`) {
+    // Egyptian Sandstone Temple Ruins, Pillars, Twin Obelisks & Pyramid Backdrop
+    const sandStone = new THREE.MeshStandardMaterial({ color: 0xd9a05b, roughness: 0.9 });
+    const hieroGlow = new THREE.MeshBasicMaterial({ color: 0x52d19c });
+
+    // Distant Pyramid
+    const pyr = new THREE.Mesh(new THREE.ConeGeometry(16, 18, 4), sandStone);
+    pyr.rotation.y = Math.PI / 4;
+    pyr.position.set(-28, 7.5, -36);
+    pyr.castShadow = true;
+    worldGroup.add(pyr);
+
+    // Twin Obelisks flanking temple path
+    [-7.5, 7.5].forEach(function (ox) {
+      const ob = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.15, 9.5, 4), sandStone);
+      shaft.rotation.y = Math.PI / 4;
+      shaft.position.y = 4.75;
+      shaft.castShadow = true;
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.92, 1.4, 4), new THREE.MeshStandardMaterial({ color: 0xdfaa5b, metalness: 0.6 }));
+      tip.rotation.y = Math.PI / 4;
+      tip.position.y = 10.1;
+      const band = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.25, 1.45), hieroGlow);
+      band.position.y = 6.2;
+      ob.add(shaft, tip, band);
+      ob.position.set(ox, getTerrainHeight(ox, -6, biome), -6);
+      worldGroup.add(ob);
+    });
+
+    // Broken Columns around Courtyard
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const cx = Math.cos(a) * 22;
+      const cz = Math.sin(a) * 22;
+      if (Math.abs(cx) < 5) continue;
+      const h = 3.2 + (i % 3) * 1.8;
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, h, 10), sandStone);
+      col.position.set(cx, getTerrainHeight(cx, cz, biome) + h / 2, cz);
+      col.castShadow = true;
+      worldGroup.add(col);
+    }
+    spawnAmbientParticles(0xf5d08a, 420, `sand`);
+  } else {
+    // Shadow Kingdom: Obsidian Black Castle Walls, Spires & Glowing Shadow Crystals
+    const obsidian = new THREE.MeshStandardMaterial({ color: 0x161224, roughness: 0.55, metalness: 0.35 });
+    const shadowCrystalMat = new THREE.MeshStandardMaterial({
+      color: 0x9333ea,
+      emissive: 0xc026d3,
+      emissiveIntensity: 0.75,
+      roughness: 0.2
+    });
+
+    // Castle Perimeter Towers
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const tx = Math.cos(a) * 31;
+      const tz = Math.sin(a) * 31;
+      if (Math.abs(tx) < 6 && tz > 20) continue;
+      const tower = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.7, 13, 8), obsidian);
+      body.position.y = 6.5;
+      body.castShadow = true;
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(2.5, 5.5, 8), obsidian);
+      spire.position.y = 15.5;
+      const crys = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 0), shadowCrystalMat);
+      crys.position.y = 19;
+      tower.add(body, spire, crys);
+      tower.position.set(tx, 0, tz);
+      worldGroup.add(tower);
+    }
+
+    // Glowing Shadow Crystals scattered in arena
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.3;
+      const cx = Math.cos(a) * 16;
+      const cz = Math.sin(a) * 16;
+      if (Math.abs(cx) < 4) continue;
+      const sc = new THREE.Mesh(new THREE.OctahedronGeometry(1.1, 0), shadowCrystalMat);
+      sc.scale.set(0.65, 2.4, 0.65);
+      sc.position.set(cx, 1.5, cz);
+      sc.castShadow = true;
+      worldGroup.add(sc);
+      const pl = new THREE.PointLight(0xc026d3, 1.2, 12);
+      pl.position.set(cx, 2.5, cz);
+      worldGroup.add(pl);
+    }
+    spawnAmbientParticles(0xc084fc, 340, `miasma`);
+  }
+}
+
+function spawnTree(x, z, biome, leafCol, trunkCol, emissiveCol) {
+  const y = getTerrainHeight(x, z, biome);
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.44, 2.6, 7),
+    new THREE.MeshStandardMaterial({ color: trunkCol, roughness: 0.9 })
+  );
+  trunk.position.y = 1.3;
+  trunk.castShadow = true;
+  const leafMat = new THREE.MeshStandardMaterial({
+    color: leafCol,
+    roughness: 0.75,
+    emissive: emissiveCol || 0x000000,
+    emissiveIntensity: emissiveCol ? 0.35 : 0
+  });
+  const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.65, 1), leafMat);
+  c1.position.y = 3.2;
+  c1.castShadow = true;
+  const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.2, 1), leafMat);
+  c2.position.set(0.6, 4.1, 0.2);
+  g.add(trunk, c1, c2);
+  g.position.set(x, y, z);
+  worldGroup.add(g);
+}
+
+function spawnAmbientParticles(colorHex, count, mode) {
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 76;
+    positions[i * 3 + 1] = Math.random() * 18 + 0.5;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 76;
+  }
+  geo.setAttribute(`position`, new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({
+    color: colorHex,
+    size: mode === `snow` ? 0.28 : 0.32,
+    transparent: true,
+    opacity: 0.82
+  });
+  particlesSystem = new THREE.Points(geo, mat);
+  particlesSystem.userData = { mode: mode };
+  worldGroup.add(particlesSystem);
+}
+
+function spawnQuizChest(x, z, biome, question, idx) {
+  const y = getTerrainHeight(x, z, biome);
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 0.9, 1.1),
+    new THREE.MeshStandardMaterial({ color: 0x7c4a26, roughness: 0.7 })
+  );
+  base.position.y = 0.45;
+  base.castShadow = true;
+  const trim = new THREE.Mesh(
+    new THREE.BoxGeometry(1.58, 0.2, 1.16),
+    new THREE.MeshStandardMaterial({ color: 0xdfaa5b, metalness: 0.7, roughness: 0.25 })
+  );
+  trim.position.y = 0.85;
+  const marker = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.32, 0),
+    new THREE.MeshBasicMaterial({ color: 0xfef08a })
+  );
+  marker.position.y = 1.85;
+  g.add(base, trim, marker);
+  g.position.set(x, y, z);
+  worldGroup.add(g);
+
+  chests.push({
+    id: idx,
+    mesh: g,
+    marker: marker,
+    opened: false,
+    question: question,
+    x: x,
+    z: z
+  });
+}
+
+function spawnAncientSwitch(x, z, biome, idx) {
+  const y = getTerrainHeight(x, z, biome);
+  const g = new THREE.Group();
+  const plinth = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.95, 1.15, 1.3, 6),
+    new THREE.MeshStandardMaterial({ color: 0xc9934b, roughness: 0.8 })
+  );
+  plinth.position.y = 0.65;
+  plinth.castShadow = true;
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.55, 0.1, 8, 16),
+    new THREE.MeshStandardMaterial({ color: 0xe07a5f, emissive: 0xe07a5f, emissiveIntensity: 0.6 })
+  );
+  ring.position.y = 2.05;
+  g.add(plinth, ring);
+  g.position.set(x, y, z);
+  worldGroup.add(g);
+
+  switches.push({
+    id: idx,
+    mesh: g,
+    ring: ring,
+    activated: false,
+    x: x,
+    z: z
+  });
+}
+
+function spawnPrismaticGate(x, z, biome, gateQuestion) {
+  const y = getTerrainHeight(x, z, biome);
+  const g = new THREE.Group();
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x384d73, metalness: 0.45, roughness: 0.4 });
+  const pillarL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.2, 1.1), frameMat);
+  pillarL.position.set(-2.6, 3.1, 0);
+  const pillarR = pillarL.clone();
+  pillarR.position.x = 2.6;
+  const arch = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.1, 1.3), frameMat);
+  arch.position.set(0, 6.2, 0);
+
+  const portalMat = new THREE.MeshBasicMaterial({
+    color: 0x7cc4e8,
+    transparent: true,
+    opacity: 0.62,
+    side: THREE.DoubleSide
+  });
+  const portal = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 5.4), portalMat);
+  portal.position.set(0, 2.8, 0);
+
+  g.add(pillarL, pillarR, arch, portal);
+  g.position.set(x, y, z);
+  worldGroup.add(g);
+
+  prismaticGate = {
+    mesh: g,
+    portal: portal,
+    x: x,
+    z: z,
+    question: gateQuestion
+  };
+}
+
+function spawnEnemy(x, z, biome, name, isBoss, difficulty) {
+  const y = getTerrainHeight(x, z, biome);
+  const g = new THREE.Group();
+  const scale = isBoss ? 1.85 : 1.05;
+  const bodyCol = isBoss ? 0x7e22ce : (biome === `frost` ? 0x38bdf8 : biome === `desert` ? 0xd97706 : 0xe07a5f);
+  const mat = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.45 });
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+  const body = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75 * scale, 1), mat);
+  body.position.y = 0.95 * scale;
+  body.castShadow = true;
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.11 * scale, 8, 8), eyeMat);
+  eyeL.position.set(-0.22 * scale, 1.08 * scale, 0.62 * scale);
+  const eyeR = eyeL.clone();
+  eyeR.position.x = 0.22 * scale;
+  g.add(body, eyeL, eyeR);
+
+  if (isBoss) {
+    const crown = new THREE.Mesh(
+      new THREE.ConeGeometry(0.45, 0.85, 5),
+      new THREE.MeshStandardMaterial({ color: 0xdfaa5b, metalness: 0.7, roughness: 0.25 })
+    );
+    crown.position.y = 2.05 * scale;
+    g.add(crown);
+  }
+
+  g.position.set(x, y, z);
+  worldGroup.add(g);
+
+  const mult = difficulty === `hard` ? 1.35 : (difficulty === `easy` ? 0.75 : 1.0);
+  const maxHp = Math.round((isBoss ? 100 : 25) * mult);
+
+  // Create HUD health bar element
+  const barWrap = document.createElement(`div`);
+  barWrap.className = `entity-bar-wrap`;
+  barWrap.innerHTML = `<div class="entity-name">${isBoss ? `👑 ` : ``}${name}</div><div class="entity-hp-track"><div class="entity-hp-fill ${isBoss ? `boss` : ``}" style="width:100%"></div></div>`;
+  const layer = document.getElementById(`floating-combat-layer`);
+  if (layer) layer.appendChild(barWrap);
+
+  enemies.push({
+    name: name,
+    isBoss: isBoss,
+    mesh: g,
+    barEl: barWrap,
+    hp: maxHp,
+    maxHp: maxHp,
+    atkCooldown: 1.2 + Math.random(),
+    freezeTimer: 0,
+    burnTimer: 0,
+    alive: true,
+    homeX: x,
+    homeZ: z
+  });
+}
+
+/* ============================================================================
+   5. REAL-TIME COMBAT: 4 WEAPONS & 5 ELEMENTAL SPELLS
+   ============================================================================ */
+
+function selectWeapon(idx) {
+  if (idx < -1 || idx > 3) return;
+  if (idx >= 0 && weaponUses[idx] <= 0) {
+    showToast(`ยังไม่มี${WEAPON_NAMES[idx]} ต้องเดินไปเก็บในแผนที่ก่อน`);
+    return;
+  }
+  appState.hero.weaponIdx = idx;
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById(`wslot-${i}`);
+    if (el) el.classList.toggle(`active`, i === idx);
+  }
+  updateEquippedWeaponMesh();
+}
+
+function performPrimaryAttack() {
+  if (attackCooldown > 0 || !heroGroup || typeof THREE === `undefined`) return;
+  const wIdx = appState.hero.weaponIdx;
+  const biome = activeStages[appState.currentStageIdx].biomeType;
+
+  // Swing animation
+  if (heroParts.armR) heroParts.armR.rotation.x = -1.5;
+  setTimeout(function () {
+    if (heroParts.armR) heroParts.armR.rotation.x = 0;
+  }, 160);
+
+  if (wIdx < 0) {
+    // ยังไม่มีอุปกรณ์: ต่อยมือเปล่า
+    attackCooldown = 0.5;
+    playSfx(`sword`);
+    spawnSlashRing(heroGroup.position, 2.4, 0x9ba8bf);
+    damageEnemiesInRadius(heroGroup.position, 2.8, 6 + appState.hero.level, `หมัด`);
+  } else if (wIdx === 0) {
+    // Sword: Melee AoE Cleave
+    attackCooldown = 0.42;
+    playSfx(`sword`);
+    spawnSlashRing(heroGroup.position, 3.6, 0xdfaa5b);
+    damageEnemiesInRadius(heroGroup.position, 3.8, 18 + appState.hero.level * 2, `ดาบอัศวิน`);
+  } else if (wIdx === 1) {
+    // Bow: Fast Arrow Projectile
+    attackCooldown = 0.48;
+    playSfx(`bow`);
+    spawnProjectile(0xdfaa5b, 28, 15 + appState.hero.level * 2, `ลูกธนูแสง`, 0.22);
+  } else if (wIdx === 2) {
+    // Arcane Staff: Magic Orb + Mana Restore
+    attackCooldown = 0.52;
+    playSfx(`spell`);
+    spawnProjectile(0x7cc4e8, 22, 14 + appState.hero.level * 2, `ลูกแก้วคทา`, 0.34);
+    updateStatsHUD();
+  } else {
+    // Guardian Shield: 1.6s 75% block + Shockwave bash
+    attackCooldown = 0.7;
+    shieldTimer = 1.6;
+    playSfx(`chime`);
+    if (heroParts.auraDome) heroParts.auraDome.visible = true;
+    spawnSlashRing(heroGroup.position, 3.2, 0x7cc4e8);
+    damageEnemiesInRadius(heroGroup.position, 3.3, 10 + appState.hero.level, `กระแทกโล่`);
+  }
+  if (wIdx >= 0) useWeapon(wIdx);
+}
+
+function castSpell(idx) {
+  if (idx < 0 || idx > 4 || !heroGroup || typeof THREE === `undefined`) return;
+  if (spellCooldowns[idx] > 0) {
+    showToast(`เวทมนตร์กำลังคูลดาวน์ (${spellCooldowns[idx].toFixed(1)} วิ)`);
+    return;
+  }
+  const cost = SPELL_COSTS[idx];
+  if (appState.hero.mana < cost) {
+    showToast(`มานาไม่เพียงพอ! (ต้องการ ${cost} MP)`);
+    return;
+  }
+
+  appState.hero.mana -= cost;
+  spellCooldowns[idx] = SPELL_MAX_CD[idx];
+  playSfx(`spell`);
+  const staffBonus = appState.hero.weaponIdx === 2 ? 1.25 : 1.0;
+
+  if (idx === 0) {
+    // Fire: Pyro Burst
+    spawnSlashRing(heroGroup.position, 5.5, 0xe07a5f);
+    enemies.forEach(function (e) {
+      if (!e.alive) return;
+      if (e.mesh.position.distanceTo(heroGroup.position) <= 5.8) {
+        e.burnTimer = 3.0;
+        applyDamageToEnemy(e, Math.round(46 * staffBonus), `🔥 เพลิงโลกันตร์`);
+      }
+    });
+    logBattle(`ร่ายเวท 🔥 ธาตุไฟ เผาผลาญศัตรูรอบตัว!`);
+  } else if (idx === 1) {
+    // Ice: Frost Nova (Freeze!)
+    spawnSlashRing(heroGroup.position, 6.0, 0x7cc4e8);
+    enemies.forEach(function (e) {
+      if (!e.alive) return;
+      if (e.mesh.position.distanceTo(heroGroup.position) <= 6.2) {
+        e.freezeTimer = 3.2;
+        applyDamageToEnemy(e, Math.round(34 * staffBonus), `❄️ แช่แข็ง`);
+      }
+    });
+    logBattle(`ร่ายเวท ❄️ ธาตุน้ำแข็ง แช่แข็งศัตรู 3 วินาที!`);
+  } else if (idx === 2) {
+    // Lightning: Chain Strike
+    const aliveSorted = enemies.filter(function (e) { return e.alive; }).sort(function (a, b) {
+      return a.mesh.position.distanceTo(heroGroup.position) - b.mesh.position.distanceTo(heroGroup.position);
+    });
+    let hits = 0;
+    aliveSorted.forEach(function (e) {
+      if (hits < 3 && e.mesh.position.distanceTo(heroGroup.position) <= 18) {
+        spawnSlashRing(e.mesh.position, 2.2, 0xfef08a);
+        applyDamageToEnemy(e, Math.round((56 - hits * 12) * staffBonus), `⚡ สายฟ้า`);
+        hits++;
+      }
+    });
+    logBattle(`ร่ายเวท ⚡ ธาตุสายฟ้า ฟาดฟันศัตรู ${hits} เป้าหมาย!`);
+  } else if (idx === 3) {
+    // Wind: Gale Knockback + Speed Boost
+    speedBoostTimer = 3.5;
+    spawnSlashRing(heroGroup.position, 5.8, 0x52d19c);
+    enemies.forEach(function (e) {
+      if (!e.alive) return;
+      const dist = e.mesh.position.distanceTo(heroGroup.position);
+      if (dist <= 6.2) {
+        if (e.isBoss && !bossReady()) return;
+        const push = new THREE.Vector3().subVectors(e.mesh.position, heroGroup.position).setY(0).normalize().multiplyScalar(5.5);
+        e.mesh.position.add(push);
+        applyDamageToEnemy(e, Math.round(28 * staffBonus), `🌪️ วายุพัด`);
+      }
+    });
+    logBattle(`ร่ายเวท 🌪️ ธาตุลม ผลักศัตรูถอยร่นและเพิ่มความเร็ว!`);
+  } else {
+    // Light: Heal + Smite
+    const heal = Math.round(appState.hero.maxHp * 0.35);
+    appState.hero.hp = Math.min(appState.hero.maxHp, appState.hero.hp + heal);
+    spawnFloatingText(heroGroup.position, `+${heal} HP ✨`, `var(--positive)`);
+    spawnSlashRing(heroGroup.position, 5.2, 0xfef08a);
+    damageEnemiesInRadius(heroGroup.position, 5.4, Math.round(38 * staffBonus), `✨ แสงชำระล้าง`);
+    logBattle(`ร่ายเวท ✨ ธาตุแสง ฟื้นฟูพลังชีวิต +${heal} HP!`);
+  }
+
+  updateStatsHUD();
+}
+
+function performDash() {
+  if (dashCooldown > 0 || appState.hero.stamina < 25 || !heroGroup || typeof THREE === `undefined`) return;
+  appState.hero.stamina -= 25;
+  dashCooldown = 1.0;
+  const forward = new THREE.Vector3(Math.sin(heroGroup.rotation.y), 0, Math.cos(heroGroup.rotation.y));
+  heroGroup.position.add(forward.multiplyScalar(4.2));
+  spawnSlashRing(heroGroup.position, 1.8, 0x52d19c);
+  updateStatsHUD();
+}
+
+function spawnProjectile(colorHex, speed, dmg, label, radius) {
+  const dir = new THREE.Vector3(Math.sin(heroGroup.rotation.y), 0, Math.cos(heroGroup.rotation.y)).normalize();
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 8, 8),
+    new THREE.MeshBasicMaterial({ color: colorHex })
+  );
+  mesh.position.copy(heroGroup.position).add(new THREE.Vector3(0, 1.3, 0));
+  worldGroup.add(mesh);
+  projectiles.push({ mesh: mesh, dir: dir, speed: speed, dmg: dmg, label: label, life: 1.6 });
+}
+
+function spawnSlashRing(pos, radius, colorHex) {
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(radius * 0.45, radius, 20),
+    new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(pos.x, pos.y + 0.35, pos.z);
+  worldGroup.add(ring);
+  visualFx.push({ mesh: ring, life: 0.28, maxLife: 0.28 });
+}
+
+function damageEnemiesInRadius(center, radius, dmg, label) {
+  enemies.forEach(function (e) {
+    if (!e.alive) return;
+    if (e.mesh.position.distanceTo(center) <= radius) {
+      applyDamageToEnemy(e, dmg, label);
+    }
+  });
+}
+
+function applyDamageToEnemy(e, dmg, label) {
+  if (!e.alive) return;
+  if (e.isBoss && !bossReady()) {
+    showToast(`บอสยังมีเกราะ: ${bossMissing()}`);
+    return;
+  }
+  dmg = HERO_DAMAGE;
+  e.hp = Math.max(0, e.hp - dmg);
+  playSfx(`hit`);
+  spawnFloatingText(e.mesh.position, `-${dmg} ${label}`, `var(--primary)`);
+
+  const fill = e.barEl.querySelector(`.entity-hp-fill`);
+  if (fill) fill.style.width = `${(e.hp / e.maxHp) * 100}%`;
+
+  if (e.hp <= 0) {
+    e.alive = false;
+    e.mesh.visible = false;
+    e.barEl.style.display = `none`;
+    appState.hero.monstersDefeated++;
+    const expGain = e.isBoss ? 85 : 30;
+    grantExp(expGain);
+
+    if (e.isBoss) {
+      stageBossDefeated = true;
+      playSfx(`chime`);
+      showToast(`พิชิตบอส ${e.name} สำเร็จ! (+${expGain} EXP)`);
+      logBattle(`👑 พิชิตบอส ${e.name} สำเร็จ!`);
+      checkGateUnlockStatus();
+    } else {
+      logBattle(`ปราบ ${e.name} (+${expGain} EXP)`);
+    }
+    updateQuestHUD();
+    saveState();
+  }
+}
+
+function grantExp(amount) {
+  appState.hero.exp += amount;
+  while (appState.hero.exp >= appState.hero.expNext) {
+    appState.hero.exp -= appState.hero.expNext;
+    appState.hero.level++;
+    appState.hero.expNext = Math.round(appState.hero.expNext * 1.3);
+    appState.hero.maxHp += 20;
+    appState.hero.hp = appState.hero.maxHp;
+    appState.hero.maxMana += 15;
+    showToast(`อัปเลเวล! เลเวล ${appState.hero.level} (HP เต็ม!)`);
+    playSfx(`chime`);
+  }
+  updateStatsHUD();
+}
+
+function spawnFloatingText(worldPos, text, cssColor) {
+  const layer = document.getElementById(`floating-combat-layer`);
+  const canvas = document.getElementById(`game-canvas`);
+  if (!layer || !canvas || !camera) return;
+  const v = worldPos.clone().add(new THREE.Vector3(0, 2.2, 0)).project(camera);
+  if (v.z > 1) return;
+  const x = (v.x * 0.5 + 0.5) * canvas.clientWidth;
+  const y = (-v.y * 0.5 + 0.5) * canvas.clientHeight;
+  const tag = document.createElement(`div`);
+  tag.className = `float-tag`;
+  tag.style.left = `${x}px`;
+  tag.style.top = `${y}px`;
+  tag.style.color = cssColor;
+  tag.textContent = text;
+  layer.appendChild(tag);
+  setTimeout(function () { tag.remove(); }, 850);
+}
+
+/* ============================================================================
+   6. INTERACTABLES: QUIZ CHESTS, ANCIENT SWITCHES & PRISMATIC GATES
+   ============================================================================ */
+
+let activeQuizContext = null;
+
+function checkNearbyInteractable() {
+  if (!heroGroup) return;
+  const p = heroGroup.position;
+  interactTarget = null;
+
+  for (let i = 0; i < chests.length; i++) {
+    const c = chests[i];
+    if (!c.opened && Math.hypot(p.x - c.x, p.z - c.z) < 3.4) {
+      interactTarget = { type: `chest`, obj: c };
+      break;
+    }
+  }
+  if (!interactTarget) {
+    for (let i = 0; i < switches.length; i++) {
+      const s = switches[i];
+      if (!s.activated && Math.hypot(p.x - s.x, p.z - s.z) < 3.4) {
+        interactTarget = { type: `switch`, obj: s };
+        break;
+      }
+    }
+  }
+  if (!interactTarget && prismaticGate && Math.hypot(p.x - prismaticGate.x, p.z - prismaticGate.z) < 4.5) {
+    interactTarget = { type: `gate`, obj: prismaticGate };
+  }
+
+  const box = document.getElementById(`hud-context-prompt`);
+  const txt = document.getElementById(`context-prompt-text`);
+  if (!box || !txt) return;
+  if (interactTarget) {
+    box.classList.add(`visible`);
+    if (interactTarget.type === `chest`) txt.textContent = `พบหีบควิซพลเมืองดิจิทัล #${interactTarget.obj.id + 1}`;
+    else if (interactTarget.type === `switch`) txt.textContent = `พบแท่นสวิตช์วิหารโบราณ #${interactTarget.obj.id + 1}`;
+    else txt.textContent = `ประตูมิติ (Prismatic Gate)`;
+  } else {
+    box.classList.remove(`visible`);
+  }
+}
+
+function triggerInteract() {
+  if (!interactTarget) return;
+  if (interactTarget.type === `chest`) {
+    openQuizModal(`chest`, interactTarget.obj);
+  } else if (interactTarget.type === `switch`) {
+    activateAncientSwitch(interactTarget.obj);
+  } else if (interactTarget.type === `gate`) {
+    attemptPrismaticGate();
+  }
+}
+
+function activateAncientSwitch(sw) {
+  if (sw.activated) return;
+  sw.activated = true;
+  stageSwitchesActivated++;
+  sw.ring.material.color.setHex(0x52d19c);
+  sw.ring.material.emissive.setHex(0x52d19c);
+  playSfx(`chime`);
+  grantExp(35);
+  showToast(`เปิดกลไกสวิตช์โบราณ (${stageSwitchesActivated}/3)`);
+  logBattle(`เปิดแท่นสวิตช์โบราณ #${sw.id + 1} (+35 EXP)`);
+  checkGateUnlockStatus();
+  updateQuestHUD();
+}
+
+function attemptPrismaticGate() {
+  const stage = activeStages[appState.currentStageIdx];
+  const needSwitches = stage.hasSwitches && stageSwitchesActivated < 3;
+  if (!stageBossDefeated || stageChestsOpened < 3 || needSwitches) {
+    const missing = [];
+    if (stageChestsOpened < 3) missing.push(`เปิดหีบควิซครบ 3 หีบ (${stageChestsOpened}/3)`);
+    if (needSwitches) missing.push(`เปิดสวิตช์โบราณครบ 3 แท่น (${stageSwitchesActivated}/3)`);
+    if (!stageBossDefeated) missing.push(`ปราบบอส ${stage.bossName}`);
+    showToast(`ประตูมิติยังล็อกอยู่! ต้อง: ${missing.join(` · `)}`);
+    playSfx(`error`);
+    return;
+  }
+  openQuizModal(`gate`, prismaticGate);
+}
+
+function checkGateUnlockStatus() {
+  const stage = activeStages[appState.currentStageIdx];
+  const needSwitches = stage.hasSwitches && stageSwitchesActivated < 3;
+  if (stageBossDefeated && stageChestsOpened >= 3 && !needSwitches) {
+    stageGateUnlocked = true;
+    if (prismaticGate) {
+      prismaticGate.portal.material.color.setHex(0x52d19c);
+      prismaticGate.portal.material.opacity = 0.88;
+    }
+    showToast(`✨ ประตูมิติพร้อมเปิดแล้ว! เดินไปที่ประตูมิติเพื่อตอบคำถามพิชิตด่าน`);
+  }
+}
+
+function openQuizModal(kind, targetObj) {
+  const stage = activeStages[appState.currentStageIdx];
+  const q = targetObj.question;
+  activeQuizContext = { kind: kind, target: targetObj, question: q, stage: stage, answeredCorrect: false };
+
+  const badge = document.getElementById(`quiz-badge`);
+  const skillTag = document.getElementById(`quiz-skill-tag`);
+  const title = document.getElementById(`quiz-modal-title`);
+  const qText = document.getElementById(`quiz-question-text`);
+  const optBox = document.getElementById(`quiz-options`);
+  const fb = document.getElementById(`quiz-feedback`);
+  const contBtn = document.getElementById(`quiz-continue-btn`);
+
+  badge.textContent = kind === `gate` ? `บททดสอบประตูมิติ (Prismatic Gate)` : `หีบควิซพลเมืองดิจิทัล`;
+  skillTag.textContent = q.skill;
+  title.textContent = `${stage.thName} — ${stage.topicBucket}`;
+  qText.textContent = q.prompt;
+
+  fb.classList.remove(`visible`);
+  fb.innerHTML = ``;
+  contBtn.style.display = `none`;
+  optBox.innerHTML = ``;
+
+  // Shuffle options cleanly while tracking original index
+  const indexed = q.options.map(function (text, i) { return { text: text, isCorrect: i === q.correct }; });
+  for (let i = indexed.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = indexed[i];
+    indexed[i] = indexed[j];
+    indexed[j] = tmp;
+  }
+
+  indexed.forEach(function (opt, btnIdx) {
+    const btn = document.createElement(`button`);
+    btn.className = `quiz-opt-btn`;
+    btn.textContent = `${[`ก`, `ข`, `ค`, `ง`][btnIdx]}. ${opt.text}`;
+    btn.onclick = function () { handleQuizAnswer(btn, opt.isCorrect, optBox); };
+    optBox.appendChild(btn);
+  });
+
+  document.getElementById(`quiz-modal`).classList.add(`open`);
+}
+
+function handleQuizAnswer(btn, isCorrect, optBox) {
+  if (!activeQuizContext || activeQuizContext.answeredCorrect) return;
+  const q = activeQuizContext.question;
+  const stage = activeQuizContext.stage;
+
+  // Record skill & topic telemetry
+  const skillIdx = DQ_SKILLS.indexOf(q.skill);
+  if (skillIdx >= 0) {
+    appState.skillStats[skillIdx].total++;
+    if (isCorrect) appState.skillStats[skillIdx].correct++;
+  }
+  const topicIdx = TOPIC_BUCKETS.indexOf(stage.topicBucket);
+  if (topicIdx >= 0) {
+    appState.topicStats[topicIdx].total++;
+    if (isCorrect) appState.topicStats[topicIdx].correct++;
+  }
+
+  appState.attempts.unshift({
+    stage: stage.thName,
+    skill: q.skill,
+    correct: isCorrect,
+    exp: isCorrect ? (activeQuizContext.kind === `gate` ? 100 : 60) : 0
+  });
+  if (appState.attempts.length > 25) appState.attempts.pop();
+
+  const fb = document.getElementById(`quiz-feedback`);
+  const contBtn = document.getElementById(`quiz-continue-btn`);
+
+  if (isCorrect) {
+    activeQuizContext.answeredCorrect = true;
+    btn.classList.add(`correct`);
+    Array.from(optBox.children).forEach(function (b) { b.disabled = true; });
+    playSfx(`chime`);
+    fb.innerHTML = `<strong style="color:var(--positive);">ถูกต้อง!</strong> ${q.explain}`;
+    fb.classList.add(`visible`);
+    contBtn.style.display = `inline-flex`;
+  } else {
+    btn.classList.add(`wrong`);
+    btn.disabled = true;
+    playSfx(`error`);
+    fb.innerHTML = `<strong style="color:var(--error);">ยังไม่ถูกต้อง</strong> — ลองทบทวนคำตอบและเลือกใหม่อีกครั้ง`;
+    fb.classList.add(`visible`);
+  }
+  saveState();
+}
+
+function completeQuizReward() {
+  if (!activeQuizContext) return;
+  const kind = activeQuizContext.kind;
+  const target = activeQuizContext.target;
+  const stage = activeQuizContext.stage;
+
+  if (kind === `chest`) {
+    target.opened = true;
+    target.marker.visible = false;
+    stageChestsOpened++;
+    appState.hero.keys++;
+    grantExp(60);
+    logBattle(`เปิดหีบควิซสำเร็จ! (+60 EXP, +1 กุญแจปัญญา)`);
+    checkGateUnlockStatus();
+  } else if (kind === `gate`) {
+    grantExp(100);
+    if (appState.clearedStages.indexOf(stage.id) === -1) {
+      appState.clearedStages.push(stage.id);
+    }
+    logBattle(`🎉 พิชิตด่าน ${stage.thName} สมบูรณ์! (+100 EXP)`);
+    closeQuizModal();
+    const nextIdx = appState.currentStageIdx + 1;
+    if (nextIdx < activeStages.length) {
+      loadStage(nextIdx);
+    } else {
+      showToast(`🏆 ยินดีด้วย! คุณพิชิตอาณาจักรทั้งหมดของ Legends of Aetheria แล้ว!`);
+      updateStageStripUI();
+    }
+    saveState();
+    return;
+  }
+
+  updateQuestHUD();
+  updateStatsHUD();
+  saveState();
+  closeQuizModal();
+}
+
+function closeQuizModal() {
+  document.getElementById(`quiz-modal`).classList.remove(`open`);
+  activeQuizContext = null;
+}
+
+function guideToNearestObjective() {
+  if (!heroGroup || typeof THREE === `undefined`) return;
+  let targetPos = null;
+  let label = ``;
+
+  const unopened = chests.find(function (c) { return !c.opened; });
+  const unswitched = switches.find(function (s) { return !s.activated; });
+  const mob = enemies.find(function (e) { return e.alive && !e.isBoss; });
+  const boss = enemies.find(function (e) { return e.alive && e.isBoss; });
+
+  if (unopened) {
+    targetPos = new THREE.Vector3(unopened.x, 0, unopened.z);
+    label = `หีบควิซพลเมืองดิจิทัล #${unopened.id + 1}`;
+  } else if (unswitched) {
+    targetPos = new THREE.Vector3(unswitched.x, 0, unswitched.z);
+    label = `แท่นสวิตช์โบราณ #${unswitched.id + 1}`;
+  } else if (mob) {
+    targetPos = mob.mesh.position.clone();
+    label = mob.name;
+  } else if (boss) {
+    targetPos = boss.mesh.position.clone();
+    label = `บอส ${boss.name}`;
+  } else if (prismaticGate) {
+    targetPos = new THREE.Vector3(prismaticGate.x, 0, prismaticGate.z);
+    label = `ประตูมิติ (Prismatic Gate)`;
+  }
+
+  if (targetPos) {
+    const dx = targetPos.x - heroGroup.position.x;
+    const dz = targetPos.z - heroGroup.position.z;
+    heroGroup.rotation.y = Math.atan2(dx, dz);
+    cameraYaw = heroGroup.rotation.y + Math.PI;
+    // Move hero smoothly closer if very far
+    const dir = new THREE.Vector3(dx, 0, dz).normalize();
+    const dist = Math.hypot(dx, dz);
+    if (dist > 4.5) {
+      heroGroup.position.add(dir.multiplyScalar(Math.min(dist - 2.6, 12)));
+    }
+    showToast(`มุ่งหน้าสู่: ${label}`);
+  }
+}
+
+/* ============================================================================
+   7. MAIN 3D ANIMATION & GAMEPLAY LOOP
+   ============================================================================ */
+
+function animateLoop() {
+  animFrameId = requestAnimationFrame(animateLoop);
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  if (currentMode === `adventure` && heroGroup) {
+    updateAdventureFrame(dt, now * 0.001);
+    renderer.render(scene, camera);
+    drawMinimap();
+  }
+}
+
+function updateAdventureFrame(dt, t) {
+  const stage = activeStages[appState.currentStageIdx];
+  const biome = stage.biomeType;
+
+  // Cooldowns & Regen
+  if (attackCooldown > 0) attackCooldown = Math.max(0, attackCooldown - dt);
+  if (dashCooldown > 0) dashCooldown = Math.max(0, dashCooldown - dt);
+  if (shieldTimer > 0) {
+    shieldTimer = Math.max(0, shieldTimer - dt);
+    if (shieldTimer === 0 && heroParts.auraDome) heroParts.auraDome.visible = false;
+  }
+  if (speedBoostTimer > 0) speedBoostTimer = Math.max(0, speedBoostTimer - dt);
+
+  for (let i = 0; i < 5; i++) {
+    if (spellCooldowns[i] > 0) {
+      spellCooldowns[i] = Math.max(0, spellCooldowns[i] - dt);
+      const cdEl = document.getElementById(`scd-${i}`);
+      const btnEl = document.getElementById(`sslot-${i}`);
+      if (cdEl) cdEl.textContent = spellCooldowns[i] > 0 ? `${spellCooldowns[i].toFixed(1)}s` : `${SPELL_COSTS[i]} MP`;
+      if (btnEl) btnEl.classList.toggle(`on-cooldown`, spellCooldowns[i] > 0);
+    }
+  }
+
+  appState.hero.stamina = Math.min(appState.hero.maxStamina, appState.hero.stamina + 18 * dt);
+  updatePickups(dt, t);
+  updateBossSkills(dt);
+
+  // Camera Keyboard Orbit (Q/E)
+  if (keysPressed[`q`]) cameraYaw += 1.9 * dt;
+  if (keysPressed[`e`]) cameraYaw -= 1.9 * dt;
+
+  // Movement input relative to camera yaw
+  let moveF = 0, moveR = 0;
+  if (keysPressed[`w`] || keysPressed[`arrowup`] || virtualKeys.w) moveF += 1;
+  if (keysPressed[`s`] || keysPressed[`arrowdown`] || virtualKeys.s) moveF -= 1;
+  if (keysPressed[`a`] || keysPressed[`arrowleft`] || virtualKeys.a) moveR -= 1;
+  if (keysPressed[`d`] || keysPressed[`arrowright`] || virtualKeys.d) moveR += 1;
+
+  const isMoving = (moveF !== 0 || moveR !== 0);
+  if (isMoving) {
+    const fwd = new THREE.Vector3(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
+    const right = new THREE.Vector3(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
+    const dir = new THREE.Vector3().addScaledVector(fwd, moveF).addScaledVector(right, moveR).normalize();
+
+    const spd = (speedBoostTimer > 0 ? 14.5 : 10.0) * dt;
+    heroGroup.position.x = Math.max(-42, Math.min(42, heroGroup.position.x + dir.x * spd));
+    heroGroup.position.z = Math.max(-42, Math.min(42, heroGroup.position.z + dir.z * spd));
+
+    const targetAngle = Math.atan2(dir.x, dir.z);
+    heroGroup.rotation.y = targetAngle;
+
+    // Walk cycle limbs
+    const swing = Math.sin(t * 11) * 0.55;
+    if (heroParts.legL) heroParts.legL.rotation.x = swing;
+    if (heroParts.legR) heroParts.legR.rotation.x = -swing;
+    if (heroParts.armL) heroParts.armL.rotation.x = -swing * 0.5;
+    if (heroParts.cape) heroParts.cape.rotation.x = 0.38 + Math.sin(t * 14) * 0.1;
+  } else {
+    if (heroParts.legL) heroParts.legL.rotation.x = 0;
+    if (heroParts.legR) heroParts.legR.rotation.x = 0;
+    if (heroParts.armL) heroParts.armL.rotation.x = 0;
+    if (heroParts.cape) heroParts.cape.rotation.x = 0.16 + Math.sin(t * 3) * 0.04;
+  }
+
+  heroGroup.position.y = getTerrainHeight(heroGroup.position.x, heroGroup.position.z, biome);
+
+  // Smooth Third-Person Camera
+  const camTarget = heroGroup.position.clone().add(new THREE.Vector3(0, 1.8, 0));
+  const camX = camTarget.x + Math.sin(cameraYaw) * Math.cos(cameraPitch) * cameraDist;
+  const camY = Math.max(getTerrainHeight(camTarget.x, camTarget.z, biome) + 1.4, camTarget.y + Math.sin(cameraPitch) * cameraDist);
+  const camZ = camTarget.z + Math.cos(cameraYaw) * Math.cos(cameraPitch) * cameraDist;
+  camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.15);
+  camera.lookAt(camTarget);
+
+  // Projectiles
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const pr = projectiles[i];
+    pr.life -= dt;
+    pr.mesh.position.addScaledVector(pr.dir, pr.speed * dt);
+    let hit = false;
+    for (let j = 0; j < enemies.length; j++) {
+      const e = enemies[j];
+      if (!e.alive) continue;
+      const hitDist = e.isBoss ? 2.1 : 1.3;
+      if (Math.hypot(pr.mesh.position.x - e.mesh.position.x, pr.mesh.position.z - e.mesh.position.z) < hitDist) {
+        applyDamageToEnemy(e, pr.dmg, pr.label);
+        hit = true;
+        break;
+      }
+    }
+    if (hit || pr.life <= 0) {
+      worldGroup.remove(pr.mesh);
+      projectiles.splice(i, 1);
+    }
+  }
+
+  // Visual FX Rings
+  for (let i = visualFx.length - 1; i >= 0; i--) {
+    const fx = visualFx[i];
+    fx.life -= dt;
+    const p = 1 - fx.life / fx.maxLife;
+    fx.mesh.scale.setScalar(1 + p * 0.45);
+    fx.mesh.material.opacity = Math.max(0, 0.85 * (1 - p));
+    if (fx.life <= 0) {
+      worldGroup.remove(fx.mesh);
+      visualFx.splice(i, 1);
+    }
+  }
+
+  // Enemies AI & Projected Health Bars
+  const canvas = document.getElementById(`game-canvas`);
+  enemies.forEach(function (e) {
+    if (!e.alive) return;
+    if (e.burnTimer > 0) {
+      e.burnTimer -= dt;
+      if (Math.random() < dt * 1.4) applyDamageToEnemy(e, 7, `🔥 เผาไหม้`);
+    }
+    if (e.isBoss && !bossReady()) {
+      // บอสรอจนกว่าภารกิจย่อยจะครบ
+    } else if (e.freezeTimer > 0) {
+      e.freezeTimer -= dt;
+    } else {
+      const dist = e.mesh.position.distanceTo(heroGroup.position);
+      if (dist < 18 && dist > (e.isBoss ? 2.4 : 1.8)) {
+        const dir = new THREE.Vector3().subVectors(heroGroup.position, e.mesh.position).setY(0).normalize();
+        e.mesh.position.addScaledVector(dir, (e.isBoss ? 3.5 : 4.1) * dt);
+        e.mesh.rotation.y = Math.atan2(dir.x, dir.z);
+      } else if (dist <= (e.isBoss ? 2.7 : 2.1)) {
+        e.atkCooldown -= dt;
+        if (e.atkCooldown <= 0) {
+          e.atkCooldown = e.isBoss ? 1.65 : 2.1;
+          hurtHero(e.isBoss ? bossDamage() : MOB_DAMAGE[stageTier()]);
+        }
+      }
+      e.mesh.position.y = getTerrainHeight(e.mesh.position.x, e.mesh.position.z, biome) + Math.sin(t * 3 + e.homeX) * 0.12;
+    }
+
+    // Project HP bar onto screen
+    if (canvas && e.barEl) {
+      const proj = e.mesh.position.clone().add(new THREE.Vector3(0, e.isBoss ? 3.7 : 2.3, 0)).project(camera);
+      if (proj.z > 1 || proj.z < -1) {
+        e.barEl.style.display = `none`;
+      } else {
+        e.barEl.style.display = `block`;
+        e.barEl.style.left = `${(proj.x * 0.5 + 0.5) * canvas.clientWidth}px`;
+        e.barEl.style.top = `${(-proj.y * 0.5 + 0.5) * canvas.clientHeight}px`;
+      }
+    }
+  });
+
+  // Chests & Switches bobbing
+  chests.forEach(function (c) {
+    if (!c.opened && c.marker) {
+      c.marker.rotation.y += 2.2 * dt;
+      c.marker.position.y = 1.85 + Math.sin(t * 3 + c.id) * 0.18;
+    }
+  });
+  switches.forEach(function (s) {
+    if (s.ring) s.ring.rotation.y += (s.activated ? 3.5 : 1.0) * dt;
+  });
+
+  // Animate Waterfall & Particles
+  if (waterMesh) {
+    waterMesh.position.y = 4.1 + Math.sin(t * 8) * 0.14;
+  }
+  if (particlesSystem) {
+    const pArr = particlesSystem.geometry.attributes.position.array;
+    const pMode = particlesSystem.userData.mode;
+    for (let i = 0; i < pArr.length; i += 3) {
+      if (pMode === `snow`) {
+        pArr[i + 1] -= 5.2 * dt;
+        pArr[i] += Math.sin(t + i) * 1.4 * dt;
+        if (pArr[i + 1] < 0) pArr[i + 1] = 18;
+      } else if (pMode === `sand`) {
+        pArr[i] += 9.5 * dt;
+        if (pArr[i] > 38) pArr[i] = -38;
+      } else {
+        pArr[i + 1] += Math.sin(t * 2 + i) * 0.55 * dt;
+      }
+    }
+    particlesSystem.geometry.attributes.position.needsUpdate = true;
+  }
+
+  checkNearbyInteractable();
+  updateStatsHUD();
+}
+
+function drawMinimap() {
+  const c = document.getElementById(`minimap-canvas`);
+  if (!c || !heroGroup) return;
+  const ctx = c.getContext(`2d`);
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const mapScale = w / 90;
+  function toMap(wx, wz) {
+    return { x: w / 2 + wx * mapScale, y: h / 2 + wz * mapScale };
+  }
+
+  // Grid
+  ctx.strokeStyle = `rgba(124, 196, 232, 0.12)`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+  ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+  ctx.stroke();
+
+  // Prismatic Gate
+  if (prismaticGate) {
+    const gp = toMap(prismaticGate.x, prismaticGate.z);
+    ctx.fillStyle = stageGateUnlocked ? `#52d19c` : `#7cc4e8`;
+    ctx.fillRect(gp.x - 5, gp.y - 3, 10, 6);
+  }
+
+  // Switches
+  switches.forEach(function (s) {
+    const sp = toMap(s.x, s.z);
+    ctx.fillStyle = s.activated ? `#52d19c` : `#7cc4e8`;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // อุปกรณ์ (ขาว) และมานา (ม่วง)
+  pickups.forEach(function (p) {
+    const pp = toMap(p.mesh.position.x, p.mesh.position.z);
+    ctx.fillStyle = p.weapon < 0 ? `#c084fc` : `#ffffff`;
+    ctx.fillRect(pp.x - 2, pp.y - 2, 4, 4);
+  });
+
+  // Chests
+  chests.forEach(function (ch) {
+    if (ch.opened) return;
+    const cp = toMap(ch.x, ch.z);
+    ctx.fillStyle = `#dfaa5b`;
+    ctx.fillRect(cp.x - 3, cp.y - 3, 6, 6);
+  });
+
+  // Enemies
+  enemies.forEach(function (e) {
+    if (!e.alive) return;
+    const ep = toMap(e.mesh.position.x, e.mesh.position.z);
+    ctx.fillStyle = e.isBoss ? `#c084fc` : `#e07a5f`;
+    ctx.beginPath();
+    ctx.arc(ep.x, ep.y, e.isBoss ? 5 : 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Hero Dot
+  const hp = toMap(heroGroup.position.x, heroGroup.position.z);
+  ctx.fillStyle = `#f2ece1`;
+  ctx.beginPath();
+  ctx.arc(hp.x, hp.y, 4, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/* ============================================================================
+   8. HUD, STAGE STRIP, CODEX & MODE SWITCHING
+   ============================================================================ */
+
+const TEACHER_PIN = `2544`;
+let teacherVerified = false;
+
+function submitTeacherPin() {
+  const input = document.getElementById(`pin-input`);
+  if (input.value !== TEACHER_PIN) {
+    document.getElementById(`pin-error`).textContent = `รหัสไม่ถูกต้อง`;
+    input.value = ``;
+    input.focus();
+    return;
+  }
+  document.getElementById(`pin-dialog`).close();
+  teacherVerified = true;
+  switchMode(`admin`);
+  teacherVerified = false; // ออกจากโหมดครูแล้วต้องใส่รหัสใหม่
+}
+
+function switchMode(mode) {
+  if (mode === `admin` && currentMode !== `admin` && !teacherVerified) {
+    document.getElementById(`pin-input`).value = ``;
+    document.getElementById(`pin-error`).textContent = ``;
+    keysPressed.w = keysPressed.a = keysPressed.s = keysPressed.d = false;
+    document.getElementById(`pin-dialog`).showModal();
+    return;
+  }
+  currentMode = mode;
+  updateAmbient();
+  document.getElementById(`view-adventure`).classList.toggle(`active`, mode === `adventure`);
+  document.getElementById(`view-admin`).classList.toggle(`active`, mode === `admin`);
+  document.getElementById(`tab-adventure`).classList.toggle(`active`, mode === `adventure`);
+  document.getElementById(`tab-admin`).classList.toggle(`active`, mode === `admin`);
+  document.getElementById(`tab-adventure`).setAttribute(`aria-selected`, mode === `adventure`);
+  document.getElementById(`tab-admin`).setAttribute(`aria-selected`, mode === `admin`);
+
+  if (mode === `admin`) {
+    refreshAdminDashboard();
+  } else {
+    handleResize();
+  }
+}
+
+function updateStageStripUI() {
+  const strip = document.getElementById(`stage-strip`);
+  if (!strip) return;
+  strip.innerHTML = ``;
+  activeStages.forEach(function (st, idx) {
+    const btn = document.createElement(`button`);
+    const isCleared = appState.clearedStages.indexOf(st.id) !== -1;
+    btn.className = `stage-pill${idx === appState.currentStageIdx ? ` active` : ``}${isCleared ? ` cleared` : ``}`;
+    const locked = !isStageUnlocked(idx);
+    if (locked) {
+      btn.classList.add(`locked`);
+      btn.setAttribute(`aria-disabled`, `true`);
+    }
+    btn.innerHTML = `${isCleared ? `✓ ` : locked ? `🔒 ` : ``}${idx + 1}. ${st.thName}`;
+    btn.onclick = function () {
+      switchMode(`adventure`);
+      loadStage(idx);
+    };
+    strip.appendChild(btn);
+  });
+}
+
+function updateLorePanel(stage) {
+  const coord = document.getElementById(`lore-coord`);
+  const title = document.getElementById(`lore-title`);
+  const desc = document.getElementById(`lore-desc`);
+  const badges = document.getElementById(`lore-badges`);
+  const hName = document.getElementById(`hud-stage-name`);
+  const hTheme = document.getElementById(`hud-stage-theme`);
+
+  if (coord) coord.textContent = `REALM 0${appState.currentStageIdx + 1} // ${stage.topicBucket}`;
+  if (title) title.textContent = `${stage.name} (${stage.thName})`;
+  if (desc) desc.textContent = stage.lore;
+  if (hName) hName.textContent = `${appState.currentStageIdx + 1}. ${stage.name}`;
+  if (hTheme) hTheme.textContent = stage.theme;
+  if (badges) {
+    badges.innerHTML = `
+      <span class="badge brass">บอส: ${stage.bossName}</span>
+      <span class="badge">หัวข้อ: ${stage.theme}</span>
+      ${stage.hasSwitches ? `<span class="badge positive">กลไกพิเศษ: สวิตช์โบราณ 3 แท่น</span>` : ``}
+    `;
+  }
+}
+
+function updateStatsHUD() {
+  const h = appState.hero;
+  const setBar = function (id, pct, txtId, txt) {
+    const bar = document.getElementById(id);
+    const val = document.getElementById(txtId);
+    if (bar) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    if (val) val.textContent = txt;
+  };
+  setBar(`bar-hp`, (h.hp / h.maxHp) * 100, `val-hp`, `${Math.round(h.hp)}/${h.maxHp}`);
+  setBar(`bar-mana`, (h.mana / h.maxMana) * 100, `val-mana`, `${Math.round(h.mana)}/${h.maxMana}`);
+  setBar(`bar-stamina`, (h.stamina / h.maxStamina) * 100, `val-stamina`, `${Math.round(h.stamina)}/${h.maxStamina}`);
+  setBar(`bar-exp`, (h.exp / h.expNext) * 100, `val-exp`, `${h.exp}/${h.expNext}`);
+  const lvEl = document.getElementById(`hud-level`);
+  if (lvEl) lvEl.textContent = `LV ${h.level}`;
+}
+
+function updateQuestHUD() {
+  const stage = activeStages[appState.currentStageIdx];
+  const qc = document.getElementById(`q-chests`);
+  const qswRow = document.getElementById(`q-switches-row`);
+  const qsw = document.getElementById(`q-switches`);
+  const qb = document.getElementById(`q-boss`);
+  const qg = document.getElementById(`q-gate`);
+
+  if (qc) {
+    qc.textContent = `${stageChestsOpened} / ${chests.length}`;
+    qc.className = stageChestsOpened >= 3 ? `quest-done` : ``;
+  }
+  if (qswRow && qsw) {
+    qswRow.style.display = stage.hasSwitches ? `flex` : `none`;
+    qsw.textContent = `${stageSwitchesActivated} / 3`;
+    qsw.className = stageSwitchesActivated >= 3 ? `quest-done` : ``;
+  }
+  if (qb) {
+    qb.textContent = stageBossDefeated ? `ปราบแล้ว ✓` : `ยังไม่ปราบ`;
+    qb.className = stageBossDefeated ? `quest-done` : ``;
+  }
+  if (qg) {
+    qg.textContent = stageGateUnlocked ? `พร้อมเปิด ✓` : `ล็อกอยู่`;
+    qg.className = stageGateUnlocked ? `quest-done` : ``;
+  }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById(`hud-toast`);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add(`visible`);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    el.classList.remove(`visible`);
+  }, 3400);
+}
+
+function logBattle(msg) {
+  const log = document.getElementById(`battle-log`);
+  if (!log) return;
+  const line = document.createElement(`div`);
+  line.textContent = `▸ ${msg}`;
+  log.prepend(line);
+  while (log.children.length > 24) log.removeChild(log.lastChild);
+}
+
+function renderCodexCards() {
+  const html = CODEX_CARDS.map(function (c) {
+    return `<div class="codex-card"><h4>${c.title}</h4><ul>${c.points.map(function (p) { return `<li>${p}</li>`; }).join(``)}</ul></div>`;
+  }).join(``);
+  const adminGrid = document.getElementById(`admin-codex-grid`);
+  const modalGrid = document.getElementById(`modal-codex-grid`);
+  if (adminGrid) adminGrid.innerHTML = html;
+  if (modalGrid) modalGrid.innerHTML = html;
+}
+
+function openCodexModal() {
+  document.getElementById(`codex-modal`).classList.add(`open`);
+}
+function closeCodexModal() {
+  document.getElementById(`codex-modal`).classList.remove(`open`);
+}
+
+/* ============================================================================
+   9. ADMIN MODE: PROCEDURAL GENERATOR & CHART.JS ANALYTICS
+   ============================================================================ */
+
+let radarChart = null;
+let barChart = null;
+
+function applyPromptPreset(txt) {
+  const input = document.getElementById(`proc-prompt`);
+  if (input) input.value = txt;
+}
+
+function generateProceduralStage() {
+  const promptInput = document.getElementById(`proc-prompt`);
+  const biomeSel = document.getElementById(`proc-biome`);
+  const diffSel = document.getElementById(`proc-diff`);
+  const countSel = document.getElementById(`proc-count`);
+
+  const rawPrompt = (promptInput ? promptInput.value : ``).trim() || `สร้างด่านฝึกทักษะพลเมืองดิจิทัลรอบด้าน`;
+  const lower = rawPrompt.toLowerCase();
+  const diff = diffSel ? diffSel.value : `normal`;
+  const qCount = parseInt(countSel ? countSel.value : `4`, 10);
+
+  // Detect biome from prompt or manual override
+  let baseIdx = 0;
+  if (biomeSel && biomeSel.value !== `auto`) {
+    baseIdx = parseInt(biomeSel.value, 10);
+  } else if (lower.includes(`ทะเลทราย`) || lower.includes(`วิหาร`) || lower.includes(`pdpa`) || lower.includes(`phish`)) {
+    baseIdx = 3;
+  } else if (lower.includes(`หิมะ`) || lower.includes(`น้ำแข็ง`) || lower.includes(`bully`) || lower.includes(`บูลลี่`) || lower.includes(`grooming`)) {
+    baseIdx = 2;
+  } else if (lower.includes(`เรืองแสง`) || lower.includes(`footprint`) || lower.includes(`รอยเท้า`) || lower.includes(`หมอก`)) {
+    baseIdx = 1;
+  } else if (lower.includes(`เงามืด`) || lower.includes(`ปราสาท`) || lower.includes(`ข่าวปลอม`) || lower.includes(`ai`) || lower.includes(`media`)) {
+    baseIdx = 4;
+  }
+
+  const template = BUILTIN_STAGES[baseIdx];
+
+  // Collect matching question pool from all grounded curriculum banks based on prompt keywords
+  let pool = [];
+  BUILTIN_STAGES.forEach(function (st, sIdx) {
+    const matchScore =
+      (lower.includes(`3s`) && sIdx === 0 ? 3 : 0) +
+      ((lower.includes(`footprint`) || lower.includes(`รอยเท้า`) || lower.includes(`privacy`)) && sIdx === 1 ? 3 : 0) +
+      ((lower.includes(`bully`) || lower.includes(`บูลลี่`) || lower.includes(`grooming`) || lower.includes(`empathy`)) && sIdx === 2 ? 3 : 0) +
+      ((lower.includes(`pdpa`) || lower.includes(`phish`) || lower.includes(`scam`) || lower.includes(`ยินยอม`)) && sIdx === 3 ? 3 : 0) +
+      ((lower.includes(`ข่าวปลอม`) || lower.includes(`media`) || lower.includes(`ลิขสิทธิ์`) || lower.includes(`ai`)) && sIdx === 4 ? 3 : 0);
+
+    st.questions.forEach(function (q) {
+      pool.push({ q: JSON.parse(JSON.stringify(q)), weight: matchScore + (sIdx === baseIdx ? 2 : 0) });
+    });
+    pool.push({ q: JSON.parse(JSON.stringify(st.gateQuestion)), weight: matchScore });
+  });
+
+  pool.sort(function (a, b) { return b.weight - a.weight || (Math.random() - 0.5); });
+  const chosenQuestions = pool.slice(0, qCount).map(function (item) { return item.q; });
+
+  const customStage = {
+    id: 99,
+    name: `Aetheria Lab: ${template.name}`,
+    thName: `ด่านครูสร้าง: ${template.thName}`,
+    theme: `Procedural: ${rawPrompt.slice(0, 48)}${rawPrompt.length > 48 ? `…` : ``}`,
+    topicBucket: template.topicBucket,
+    lore: `ด่านฝึกพิเศษที่สร้างจากคำสั่งคุณครู: "${rawPrompt}" (ระดับ: ${diff === `hard` ? `ท้าทาย` : diff === `easy` ? `เริ่มต้น` : `มาตรฐาน`})`,
+    biomeType: template.biomeType,
+    skyColor: template.skyColor,
+    fogColor: template.fogColor,
+    fogDensity: template.fogDensity,
+    sunColor: template.sunColor,
+    sunIntensity: template.sunIntensity,
+    groundColor: template.groundColor,
+    accentColor: template.accentColor,
+    enemyName: `ผู้คุมเงา (${template.enemyName})`,
+    bossName: `Sentinel ${template.bossName}`,
+    hasSwitches: template.hasSwitches,
+    difficulty: diff,
+    gateQuestion: chosenQuestions[chosenQuestions.length - 1],
+    questions: chosenQuestions.slice(0, Math.max(3, qCount - 1))
+  };
+
+  appState.customStage = customStage;
+  rebuildStageList();
+  updateStageStripUI();
+  saveState();
+
+  // Render preview in Admin Mode
+  const prevBox = document.getElementById(`proc-preview`);
+  const prevTitle = document.getElementById(`proc-stage-title`);
+  const prevMeta = document.getElementById(`proc-stage-meta`);
+  const prevList = document.getElementById(`proc-questions-list`);
+  const launchBtn = document.getElementById(`btn-launch-custom`);
+
+  if (prevBox) prevBox.style.display = `block`;
+  if (prevTitle) prevTitle.textContent = customStage.thName;
+  if (prevMeta) prevMeta.textContent = `${chosenQuestions.length} คำถาม · บอส ${customStage.bossName}`;
+  if (launchBtn) launchBtn.disabled = false;
+
+  if (prevList) {
+    prevList.innerHTML = chosenQuestions.map(function (q, i) {
+      return `
+        <div class="proc-question-card">
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+            <strong style="color:var(--tertiary);">ข้อที่ ${i + 1}</strong>
+            <span class="badge">${q.skill}</span>
+          </div>
+          <div style="margin-bottom:6px;">${q.prompt}</div>
+          <div style="font-size:0.82rem; color:var(--positive);">คำตอบที่ถูก: ${q.options[q.correct]}</div>
+        </div>
+      `;
+    }).join(``);
+  }
+}
+
+function launchCustomStage() {
+  if (!appState.customStage) return;
+  const idx = activeStages.length - 1;
+  switchMode(`adventure`);
+  loadStage(idx);
+}
+
+function refreshAdminDashboard() {
+  // Update KPIs
+  let totalQ = 0, correctQ = 0;
+  appState.topicStats.forEach(function (t) { totalQ += t.total; correctQ += t.correct; });
+  const acc = totalQ > 0 ? Math.round((correctQ / totalQ) * 100) : 0;
+
+  const kpiAcc = document.getElementById(`kpi-accuracy`);
+  const kpiAccSub = document.getElementById(`kpi-accuracy-sub`);
+  const kpiStages = document.getElementById(`kpi-stages`);
+  const kpiKeys = document.getElementById(`kpi-keys`);
+  const kpiLevel = document.getElementById(`kpi-level`);
+  const kpiMonsters = document.getElementById(`kpi-monsters`);
+  const kpiTopDq = document.getElementById(`kpi-top-dq`);
+
+  if (kpiAcc) kpiAcc.textContent = `${acc}%`;
+  if (kpiAccSub) kpiAccSub.textContent = `ตอบถูก ${correctQ} จาก ${totalQ} ครั้ง`;
+  if (kpiStages) kpiStages.textContent = `${appState.clearedStages.length} / ${activeStages.length}`;
+  if (kpiKeys) kpiKeys.textContent = `กุญแจปัญญา ${appState.hero.keys} ดอก`;
+  if (kpiLevel) kpiLevel.textContent = `LV ${appState.hero.level}`;
+  if (kpiMonsters) kpiMonsters.textContent = `ปราบมอนสเตอร์ ${appState.hero.monstersDefeated} ตัว`;
+
+  // Find strongest DQ skill
+  let bestIdx = -1, bestScore = -1;
+  appState.skillStats.forEach(function (s, idx) {
+    if (s.total > 0) {
+      const rate = s.correct / s.total;
+      if (rate > bestScore) { bestScore = rate; bestIdx = idx; }
+    }
+  });
+  if (kpiTopDq) {
+    kpiTopDq.textContent = bestIdx >= 0 ? DQ_SKILLS[bestIdx].split(`(`)[0].trim() : `รอผลการตอบควิซ`;
+  }
+
+  // Render Attempt Log Table
+  const tbody = document.getElementById(`attempt-table-body`);
+  if (tbody) {
+    if (appState.attempts.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--on-surface-variant); text-align:center;">ยังไม่มีประวัติการตอบควิซ — ลองเปิดหีบสมบัติในโหมดผจญภัย 3D</td></tr>`;
+    } else {
+      tbody.innerHTML = appState.attempts.slice(0, 10).map(function (a) {
+        return `
+          <tr>
+            <td>${a.stage}</td>
+            <td>${a.skill}</td>
+            <td><span class="badge ${a.correct ? `positive` : `error`}">${a.correct ? `ตอบถูก` : `ลองใหม่`}</span></td>
+            <td class="num">+${a.exp}</td>
+          </tr>
+        `;
+      }).join(``);
+    }
+  }
+
+  renderCharts();
+}
+
+function renderCharts() {
+  if (typeof Chart === `undefined`) return;
+  const styles = getComputedStyle(document.documentElement);
+  const c1 = styles.getPropertyValue(`--data-1`).trim() || `#dfaa5b`;
+  const c2 = styles.getPropertyValue(`--data-2`).trim() || `#7cc4e8`;
+  const cCtx = styles.getPropertyValue(`--data-context`).trim() || `#4a5d80`;
+  const textCol = styles.getPropertyValue(`--on-surface-variant`).trim() || `#9ba8bf`;
+  const gridCol = styles.getPropertyValue(`--outline-variant`).trim() || `#21304d`;
+
+  const dqPlayerValues = appState.skillStats.map(function (s) {
+    return s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+  });
+  const dqClassBenchmark = [78, 72, 68, 74, 81, 69, 71, 75];
+
+  const radarCanvas = document.getElementById(`chart-dq-radar`);
+  if (radarCanvas) {
+    if (radarChart) radarChart.destroy();
+    radarChart = new Chart(radarCanvas, {
+      type: `radar`,
+      data: {
+        labels: DQ_SKILLS.map(function (s) { return s.replace(/\s*\(.*\)/, ``); }),
+        datasets: [
+          {
+            label: `ผู้เล่นปัจจุบัน (%)`,
+            data: dqPlayerValues,
+            borderColor: c1,
+            backgroundColor: `rgba(223, 170, 91, 0.22)`,
+            pointBackgroundColor: c1,
+            borderWidth: 2
+          },
+          {
+            label: `เกณฑ์อ้างอิงชั้นเรียน (%)`,
+            data: dqClassBenchmark,
+            borderColor: c2,
+            backgroundColor: `rgba(124, 196, 232, 0.1)`,
+            pointBackgroundColor: c2,
+            borderWidth: 1.5,
+            borderDash: [4, 4]
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            min: 0,
+            max: 100,
+            grid: { color: gridCol },
+            angleLines: { color: gridCol },
+            pointLabels: { color: textCol, font: { size: 10 } },
+            ticks: { display: false }
+          }
+        },
+        plugins: {
+          legend: { labels: { color: textCol, boxWidth: 12, font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  const topicValues = appState.topicStats.map(function (t) {
+    return t.total > 0 ? Math.round((t.correct / t.total) * 100) : 0;
+  });
+  const barCanvas = document.getElementById(`chart-topic-bar`);
+  if (barCanvas) {
+    if (barChart) barChart.destroy();
+    barChart = new Chart(barCanvas, {
+      type: `bar`,
+      data: {
+        labels: TOPIC_BUCKETS,
+        datasets: [
+          {
+            label: `ความแม่นยำของผู้เล่น (%)`,
+            data: topicValues,
+            backgroundColor: c1,
+            borderRadius: 4
+          },
+          {
+            label: `ค่าเฉลี่ยห้องเรียน (%)`,
+            data: [80, 72, 66, 70, 74],
+            backgroundColor: cCtx,
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            min: 0,
+            max: 100,
+            grid: { color: gridCol },
+            ticks: { color: textCol }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: textCol, font: { size: 10 } }
+          }
+        },
+        plugins: {
+          legend: { labels: { color: textCol, boxWidth: 12, font: { size: 11 } } }
+        }
+      }
+    });
+  }
+}
+
+function exportLearningCsv() {
+  const rows = [
+    [`หมวดหมู่ / ทักษะ`, `ตอบถูก`, `ทั้งหมด`, `ร้อยละ (%)`]
+  ];
+  TOPIC_BUCKETS.forEach(function (name, i) {
+    const s = appState.topicStats[i];
+    const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+    rows.push([name, s.correct, s.total, pct]);
+  });
+  DQ_SKILLS.forEach(function (name, i) {
+    const s = appState.skillStats[i];
+    const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+    rows.push([name, s.correct, s.total, pct]);
+  });
+  const csv = rows.map(function (r) { return r.join(`,`); }).join(`\n`);
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+    window.notebookAppApi.triggerFileDownload({
+      content: csv,
+      contentType: `text/csv`,
+      encoding: `UTF-8`,
+      filename: `aetheria-digital-citizenship-report.csv`
+    });
+  }
+}
+
+function handleResetProgress(btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `คลิกอีกครั้งเพื่อยืนยันรีเซ็ต`;
+    setTimeout(function () {
+      btn.dataset.armed = `false`;
+      btn.textContent = `รีเซ็ตสถิติ`;
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `รีเซ็ตสถิติ`;
+  appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), { player: appState.player, look: appState.look });
+  rebuildStageList();
+  saveState();
+  refreshAdminDashboard();
+  loadStage(0);
+}
+
+/* ============================================================================
+   10. BOOTSTRAP
+   ============================================================================ */
+
+document.addEventListener(`DOMContentLoaded`, async function () {
+  await loadInitialState();
+  renderCodexCards();
+
+  if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+    lucide.createIcons();
+  }
+
+  const lbl = document.getElementById(`sound-label`);
+  if (lbl) lbl.textContent = appState.soundEnabled ? `เสียง: เปิด` : `เสียง: ปิด`;
+
+  document.getElementById(`volume-slider`).value = Math.round(appState.volume * 100);
+  initThreeEngine();
+  openRegister();
+  refreshAdminDashboard();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+});
+</script>
+</body>
+</html>
